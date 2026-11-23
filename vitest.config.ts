@@ -15,11 +15,19 @@ const require_ = createRequire(import.meta.url)
  * resolves `jose` for Node, where the `require` condition already wins.
  *
  * Resolved through `@vercel/functions` rather than from here because pnpm does not hoist
- * `jose` to the workspace root.
+ * `jose` to the workspace root. The lookup is guarded because it depends on the installed
+ * version: `@vercel/oidc` 5, which `@vercel/functions` 3.12+ pulls in, no longer depends on
+ * `jose` at all, so there is nothing to alias and the config still has to load.
  */
-const joseCommonJs = require_.resolve("jose", {
-  paths: [dirname(require_.resolve("@vercel/functions"))],
-})
+const joseCommonJs = (() => {
+  try {
+    return require_.resolve("jose", {
+      paths: [dirname(require_.resolve("@vercel/functions"))],
+    })
+  } catch {
+    return undefined
+  }
+})()
 
 export default defineConfig({
   plugins: [
@@ -33,7 +41,7 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    alias: [{ find: /^jose$/, replacement: joseCommonJs }],
+    alias: joseCommonJs ? [{ find: /^jose$/, replacement: joseCommonJs }] : [],
   },
   test: {
     globals: true,
