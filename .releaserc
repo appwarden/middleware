@@ -1,73 +1,62 @@
 {
-  "branches": [
-    {
-      "name": "main",
-      "channel": "latest"
-    }
-  ],
+  "branches": [{ "name": "main", "channel": "latest" }],
   "debug": true,
   "tagFormat": "@appwarden/middleware@${version}",
-  "plugins": [
-	[
-	  "@semantic-release/commit-analyzer",
-	  {
-	    "releaseRules": [
-	      { "type": "feat", "release": "minor" },
-	      { "type": "fix", "release": "patch" },
-	      { "type": "perf", "release": "patch" },
-	      { "type": "patch", "release": "patch" },
-	      { "type": "minor", "release": "minor" },
-	      { "type": "major", "release": "major" }
-	    ]
-	  }
-	],
-	"@semantic-release/release-notes-generator",
+  "plugins":
     [
-      "@semantic-release/changelog",
-      {
-        "changelogTitle": "# Changelog\n\nAll notable changes to this project will be documented in this file. See\n[Conventional Commits](https://conventionalcommits.org) for commit guidelines."
-      }
+      [
+        "@semantic-release/commit-analyzer",
+        {
+          "releaseRules":
+            [
+              { "type": "feat", "release": "minor" },
+              { "type": "fix", "release": "patch" },
+              { "type": "perf", "release": "patch" },
+              { "type": "patch", "release": "patch" },
+              { "type": "minor", "release": "minor" },
+              { "type": "major", "release": "major" },
+            ],
+        },
+      ],
+      "@semantic-release/release-notes-generator",
+      [
+        "@semantic-release/changelog",
+        {
+          "changelogTitle": "# Changelog\n\nAll notable changes to this project will be documented in this file. See\n[Conventional Commits](https://conventionalcommits.org) for commit guidelines.",
+        },
+      ],
+      [
+        "@semantic-release/exec",
+        {
+          "prepareCmd": "node scripts/build-release-artifacts.cjs ${nextRelease.version}",
+        },
+      ],
+      [
+        "@amanda-mitchell/semantic-release-npm-multiple",
+        {
+          "registries":
+            {
+              "public":
+                {
+                  "npmPublish": true,
+                  "provenance": true,
+                  "pkgRoot": "build",
+                  "tarballDir": "dist",
+                },
+              "github":
+                { "npmPublish": true, "provenance": true, "pkgRoot": "build" },
+            },
+        },
+      ],
+      [
+        "@semantic-release/github",
+        { "assets": [{ "path": "github/*.tgz", "label": "npm package" }] },
+      ],
+      [
+        "@semantic-release/exec",
+        {
+          "successCmd": "node scripts/create-version-pr.cjs ${nextRelease.version}",
+        },
+      ],
     ],
-    [
-      "@semantic-release/exec",
-      {
-        "prepareCmd": "node scripts/build-release-artifacts.cjs ${nextRelease.version}"
-      }
-    ],
-    [
-      "@amanda-mitchell/semantic-release-npm-multiple",
-      {
-        "registries": {
-          "public": {
-            "npmPublish": true,
-            "provenance": true,
-            "pkgRoot": "build",
-            "tarballDir": "dist"
-          },
-          "github": {
-            "npmPublish": true,
-            "provenance": true,
-            "pkgRoot": "build"
-          }
-        }
-      }
-    ],
-    [
-      "@semantic-release/github",
-      {
-        "assets": [
-          {
-            "path": "github/*.tgz",
-            "label": "npm package"
-          }
-        ]
-      }
-    ],
-    [
-      "@semantic-release/exec",
-      {
-        "successCmd": "node scripts/create-version-pr.cjs ${nextRelease.version}"
-      }
-    ]
-  ]
 }
