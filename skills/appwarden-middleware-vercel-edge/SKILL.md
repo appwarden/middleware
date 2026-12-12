@@ -5,7 +5,7 @@ description: >
 metadata:
   type: framework
   library: "@appwarden/middleware"
-  library_version: "3.17.15"
+  library_version: "3.17.16"
 requires:
   - "appwarden-middleware-get-started"
 sources:

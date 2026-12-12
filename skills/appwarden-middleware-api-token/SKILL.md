@@ -1,11 +1,11 @@
 ---
 name: appwarden-middleware-api-token
 description: >
-  Create, rotate, and revoke Appwarden API tokens in the dashboard at Settings > Security, and branch on the refusal codes the API returns. Store the token as a secret in Cloudflare, Vercel, or GitHub Actions, and map it to the APPWARDEN_API_TOKEN environment variable used by @appwarden/middleware. Load this skill when a user needs an API token or is troubleshooting token-related errors.
+  Create, scope, rotate, and revoke Appwarden API tokens in the dashboard at Settings > Security, and branch on the refusal codes the API returns. Covers the View/Manage scope families, the domain allowlist, the expiry choices, the ten-token cap, and both places a token authenticates. Store the token as a secret in Cloudflare, Vercel, or GitHub Actions, and map it to the APPWARDEN_API_TOKEN environment variable used by @appwarden/middleware. Load this skill when a user needs an API token or is troubleshooting token-related errors.
 metadata:
   type: core
   library: "@appwarden/middleware"
-  library_version: "3.17.15"
+  library_version: "3.17.16"
 sources:
   - "appwarden/appwarden-core-b:websites/appwarden-io/docs/src/content/docs/docs/guides/api-token-management.mdx"
   - "appwarden/middleware:src/schemas/helpers.ts"
@@ -19,9 +19,12 @@ The Appwarden API token is required by `@appwarden/middleware` to check lock sta
 
 1. Open the Appwarden dashboard at `https://use.appwarden.io/?to=/settings/security` (Settings > Security).
 2. Under the API Token section, click **Create API Token**.
-3. Copy the token immediately. It is shown only once. The token is a dual-token in the format `aw_<publicId>_<secret>`.
-4. Store it in the target platform as `APPWARDEN_API_TOKEN`.
-5. Return to the dashboard and trigger a quarantine test to confirm the token is reachable.
+3. Choose the token's **scopes**, **domains** and **expiry** — see [Scope the token](#scope-the-token).
+4. Copy the token immediately. It is shown only once. The token is a dual-token in the format `aw_<publicId>_<secret>`.
+5. Store it in the target platform as `APPWARDEN_API_TOKEN`.
+6. Return to the dashboard and trigger a quarantine test to confirm the token is reachable.
+
+An organization can hold **up to 10 active tokens**. An expired token stops counting against the limit, so a replacement can be created before the old token is deleted.
 
 ## Core Patterns
 
@@ -60,6 +63,43 @@ env:
   APPWARDEN_API_TOKEN: ${{ secrets.APPWARDEN_API_TOKEN }}
 ```
 
+### Scope the token
+
+A token carries the **View** or **Manage** level of five scope families, and nothing else:
+
+| Family        | View               | Manage               |
+| ------------- | ------------------ | -------------------- |
+| Domains       | View Domains       | Manage Domains       |
+| Incidents     | View Incidents     | Manage Incidents     |
+| Settings      | View Settings      | Manage Settings      |
+| Integrations  | View Integrations  | Manage Integrations  |
+| Notifications | View Notifications | Manage Notifications |
+
+Manage implies View. A token can never administer a family, and never manages team members, billing, or other API tokens — those stay with signed-in users. Scope each token to exactly the job it performs: a CI job that only checks status can hold a read-only token restricted to a single domain.
+
+**Domains** default to every domain in the organization. Clearing **All domains** restricts the token to the ones selected, and the last selected domain cannot be cleared — an empty selection would read as "no domains", which no token may hold.
+
+**Expiry** is 30, 60, 90, 180 or 365 days, or **Never**. The default is 90 days, and the token stops authenticating at that instant.
+
+**Scopes, domains and expiry are fixed at creation.** Changing any of them means deleting the token and creating another.
+
+### Check the token's status badges
+
+The dashboard's token table flags a token that needs attention:
+
+- **Expired** — the expiry date has passed.
+- **Expires soon** — it expires within 7 days.
+- **Refused** — the API has actually turned the token away for being expired, which separates a token nobody uses from one a caller is still trying.
+
+### Authenticate on the right surface
+
+Where the token goes depends on which API is called.
+
+- **Middleware routes** (`/v1/appwarden/*`): send the token as the whole `Authorization` value — it is **not** bearer-prefixed — or in the `appwardenApiToken` field of a JSON body.
+- **Management API** (the dashboard-facing routes): send it as `Authorization: Bearer <token>`. The route's declared permission is checked against the token's own scopes rather than its creator's. A token is refused with `401` on a route that declares no permission, and with `403` on any organization other than its own.
+
+A token acting on the management API runs as the member who created it, so when that member leaves the organization the token stops working.
+
 ### Refusal codes
 
 Every API refusal carries a machine-readable `error.code`, so automation can branch on the cause instead of the message text.
@@ -81,10 +121,12 @@ The two domain codes are distinct on purpose: `DOMAIN_REQUIRED` is a gap in the 
 ### Rotate or revoke a token
 
 1. Go to Settings > Security > API Token.
-2. Delete the existing token. Deletion clears the cached entry the middleware service holds for that token, so it usually stops working at once — the old token only outlives the deletion while that cache entry does.
-3. Create a new token and copy it immediately.
-4. Update the secret in every environment that uses the old token.
-5. Verify the middleware heartbeat is clean after the swap.
+2. Create the replacement token and copy it immediately.
+3. Update the secret in every environment that uses the old token, and deploy.
+4. Verify the middleware heartbeat is clean with the new token.
+5. Delete the old token. Deletion clears the cached entry the middleware service holds for that token, so it normally stops working at once — the old token only outlives the deletion while that cache entry does.
+
+Create before you delete: with up to 10 active tokens there is no reason to take the middleware's only credential offline between steps. Deletion is also what revokes a token that has leaked, so when the old token is compromised, delete it first and accept the interruption.
 
 ## Common Mistakes
 
@@ -140,21 +182,55 @@ Correct:
 
 The token is shown only once. If lost, the only recovery is to delete the old token and create a new one, then update every environment that uses it.
 
-### MEDIUM Trying to create a second token while one is already active
+### HIGH Rotating by deleting the working token first
 
 Wrong:
 
 ```text
-// Click "Create API Token" while an existing token is still active
+// Delete the token, then create its replacement, then update every environment
 ```
 
 Correct:
 
 ```text
-// Delete the existing token in Settings > Security, then create a new one
+// Create the replacement, update the secret everywhere and deploy, verify the heartbeat,
+// then delete the old token
 ```
 
-Each Appwarden organization can have only one active API token at a time. Create a new token only after deleting the current one.
+An organization can hold up to 10 active tokens, so the old one does not have to go first. Deleting first takes the middleware's only credential offline for the whole of the swap, and the old token stops working at once because deletion clears its cached entry.
+
+### MEDIUM Expecting a token's scopes, domains, or expiry to change after creation
+
+Wrong:
+
+```text
+// Edit the existing token to add read:incidents or extend its expiry
+```
+
+Correct:
+
+```text
+// Create a new token with the scopes, domains and expiry you need, deploy it, delete the old one
+```
+
+Scopes, domains and expiry are fixed at creation. There is no edit control, and the dashboard offers delete and create instead.
+
+### MEDIUM Expecting a deleted token to keep working for a fixed grace window
+
+Wrong:
+
+```text
+// Delete the old token and assume it keeps working for 5 minutes
+```
+
+Correct:
+
+```text
+// Deletion clears the middleware service's cache entry for the token, so it normally stops at once
+// Only a failed cache clear leaves it working until that entry expires a few minutes later
+```
+
+There is no fixed grace period in the token's lifetime. The residual window is the cache TTL, not a property of the token, so a delete-then-deploy swap can take the middleware offline immediately.
 
 ### HIGH Reading a refusal as a token that needs checking when it needs rotating
 

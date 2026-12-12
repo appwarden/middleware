@@ -5,7 +5,7 @@ description: >
 metadata:
   type: lifecycle
   library: "@appwarden/middleware"
-  library_version: "3.17.15"
+  library_version: "3.17.16"
 sources:
   - "appwarden/appwarden-core-b:websites/appwarden-io/docs/src/content/docs/docs/guides/roles-and-permissions.mdx"
   - "appwarden/middleware:src/constants.ts"
