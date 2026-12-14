@@ -36,8 +36,9 @@ overrides:
   # @node-minify/core (via @opennextjs/cloudflare) pins glob 10.3.3 exactly, which sits inside
   # GHSA-5j98-mcp5-4vw2 (>=10.2.0 <10.5.0, >=11.0.0 <11.1.0). The 10.x line was patched at
   # 10.5.0, but every line below 14 also sits inside a later advisory whose only fix is
-  # >=14.0.6, so the floor is 14.0.6 rather than the next 10.x release.
-  "glob@>=9.0.0 <14.0.6": ">=14.0.6"
+  # >=14.0.6 — so the floor is 14.0.6, and the cap is 15: a range override resolves to the
+  # newest match, and 15 is a major nobody has tested against that pinned consumer.
+  "glob@>=9.0.0 <14.0.6": ">=14.0.6 <15"
   "h3@<1.15.6": ">=1.15.6"
   "h3@>=2.0.0-beta.0 <2.0.1-rc.18": ">=2.0.1-rc.22"
   "handlebars@<4.7.10": ">=4.7.10"
@@ -47,7 +48,7 @@ overrides:
   "lodash@>=4.0.0 <=4.17.23": ">=4.18.1"
   "lodash-es@>=4.0.0 <=4.17.23": ">=4.18.1"
   "mermaid@<10.9.5": ">=10.9.5"
-  "minimatch@<11.0.8": ">=11.0.8"
+  "minimatch@<11.0.8": ">=11.0.8 <12"
   "next@<16.4.1": ">=16.4.1"
   "nitropack@<2.13.4": ">=2.13.4"
   "node-forge@<1.4.4": ">=1.4.4"
@@ -59,7 +60,7 @@ overrides:
   "serialize-javascript@<7.1.3": ">=7.1.3"
   "seroval@<1.6.11": ">=1.6.11"
   "svgo@<4.0.2": ">=4.0.2"
-  "tar@<8.0.2": ">=8.0.2"
+  "tar@<8.0.2": ">=8.0.2 <9"
   "undici@<7.30.1": ">=7.30.1"
   "terser@<5.51.3": ">=5.51.3"
   "undici@>=8.0.0 <8.12.2": ">=8.12.2"
