@@ -330,6 +330,9 @@ importers:
       wrangler:
         specifier: ^4.159.0
         version: 4.160.0(@types/node@26.6.6)
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
 
 packages:
 
