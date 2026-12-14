@@ -1,26 +1,27 @@
 ---
 name: appwarden-middleware-vercel-edge
 description: >
-  Integrate @appwarden/middleware with Vercel Edge Middleware. Choose and configure Upstash KV or Vercel Edge Config as the cache provider, set the matcher and runtime, and use headers-only CSP. Load this skill when a user is deploying on Vercel.
+  Integrate @appwarden/middleware with Vercel Routing Middleware. Choose and configure Upstash KV or Vercel Edge Config as the cache provider, set the matcher and runtime, and use headers-only CSP. Load this skill when a user is deploying on Vercel.
 metadata:
   type: framework
   library: "@appwarden/middleware"
-  library_version: "3.17.4"
+  library_version: "3.17.16"
 requires:
   - "appwarden-middleware-get-started"
 sources:
-  - "appwarden/appwarden-core-b:websites/appwarden-io/docs/src/content/docs/docs/guides/vercel-middleware-integration.mdx"
-  - "https://vercel.com/docs/edge-config/using-edge-config"
-  - "https://upstash.com/docs/workflow/troubleshooting/vercel"
+  - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/vercel-middleware-integration.mdx"
+  - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/reference/appwarden-middleware.mdx"
+  - "https://vercel.com/docs/routing-middleware"
+  - "appwarden/middleware:README.md"
   - "appwarden/middleware:src/runners/appwarden-on-vercel.ts"
   - "appwarden/middleware:src/schemas/vercel.ts"
   - "appwarden/middleware:src/schemas/middleware-options.ts"
   - "appwarden/middleware:src/utils/route-matching.ts"
 ---
 
-# Appwarden Middleware — Wire into Vercel Edge Middleware
+# Appwarden Middleware — Wire into Vercel Routing Middleware
 
-Vercel Edge Middleware runs at the edge and can redirect HTML traffic to a lock page. On Vercel, Appwarden does not support nonce-based CSP because HTML rewriting is not available. Use a headers-only CSP if you need CSP at all.
+Vercel Routing Middleware runs before your routes and can redirect HTML traffic to a lock page. On Vercel, Appwarden does not support nonce-based CSP because HTML rewriting is not available. Use a headers-only CSP if you need CSP at all.
 
 ## Setup
 
@@ -31,9 +32,9 @@ npm install @appwarden/middleware
 ```
 
 2. Create or update `middleware.ts` in the project root or `src/` (if using a `src/` layout).
-3. Choose a cache provider: Upstash KV or Vercel Edge Config.
-4. Set the environment variables and deploy.
-5. Add a build hook such as `"prebuild": "appwarden-link --fqdn=your.app"`
+3. Export `config` with a `runtime` and a `matcher`.
+4. Choose a cache provider: Upstash KV or Vercel Edge Config.
+5. Set the environment variables and deploy.
 
 ## Core Patterns
 
@@ -44,6 +45,14 @@ import {
   createAppwardenMiddleware,
   getAppwardenConfiguration,
 } from "@appwarden/middleware/vercel"
+
+export const config = {
+  // Choose your runtime: 'nodejs' or 'edge' (default)
+  runtime: "edge",
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
+}
 
 export default createAppwardenMiddleware(
   getAppwardenConfiguration(
@@ -62,13 +71,24 @@ export default createAppwardenMiddleware(
     },
   ),
 )
+```
 
+`getAppwardenConfiguration(generatedConfig, overrides)` returns the config object the middleware expects. On Vercel there is no `appwarden-link`-generated file, so the generated argument is an empty object.
+
+The options are nested, not flat. `lockPageSlug` and the CSP fields belong inside `website`. A top-level `lockPageSlug` or `contentSecurityPolicy` is dropped before validation, and a config with no `website`, `api`, or `multidomainConfig` is rejected outright.
+
+### Runtime configuration
+
+Vercel Routing Middleware supports Node.js, Bun, and Edge runtimes; the default is Edge. Set it explicitly so a later Vercel default change cannot move the middleware:
+
+```typescript
 export const config = {
-  matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  runtime: "edge",
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 }
 ```
+
+`"nodejs"` is available when the project needs Node APIs elsewhere in the request path.
 
 ### Matcher configuration
 
@@ -76,6 +96,7 @@ Exclude static assets, API routes, and image optimization from the middleware to
 
 ```typescript
 export const config = {
+  runtime: "edge",
   matcher: [
     "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
@@ -90,18 +111,13 @@ Add the Upstash KV integration from the Vercel Marketplace. It populates the `KV
 KV_URL=rediss://:password@hostname.upstash.io:6379
 ```
 
-If `KV_URL` is already set in the project, the integration may populate `UPSTASH_KV_URL` instead. Pass whichever variable is populated to `cacheUrl`.
+If `KV_URL` is already set in the project, the integration may populate `UPSTASH_KV_URL` instead. Pass whichever variable is populated to `cacheUrl`. No Vercel API token is needed for this provider.
 
 ### Vercel Edge Config cache provider
 
 Create an Edge Config in the Vercel dashboard and connect it to the project. Vercel populates `EDGE_CONFIG` automatically. You also need a Vercel API token with Edge Config management permissions:
 
 ```typescript
-import {
-  createAppwardenMiddleware,
-  getAppwardenConfiguration,
-} from "@appwarden/middleware/vercel"
-
 export default createAppwardenMiddleware(
   getAppwardenConfiguration(
     {},
@@ -121,16 +137,16 @@ export default createAppwardenMiddleware(
 ### Headers-only CSP on Vercel
 
 ```typescript
-website: {
+const website = {
   lockPageSlug: "/maintenance",
-  cspMode: 'enforced',
+  cspMode: "enforced",
   cspDirectives: {
-    'default-src': ["'self'"],
+    "default-src": ["self"],
   },
 }
 ```
 
-Do not use `{{nonce}}` on Vercel. The Edge Middleware cannot rewrite HTML to inject nonces.
+Do not use `{{nonce}}` on Vercel. The schema rejects it: the platform cannot rewrite HTML to inject nonces.
 
 ## Common Mistakes
 
@@ -139,23 +155,61 @@ Do not use `{{nonce}}` on Vercel. The Edge Middleware cannot rewrite HTML to inj
 Wrong:
 
 ```typescript
-createAppwardenMiddleware({
-  cacheUrl: process.env.EDGE_CONFIG,
-  appwardenApiToken: process.env.APPWARDEN_API_TOKEN,
-})
+getAppwardenConfiguration(
+  {},
+  {
+    cacheUrl: process.env.EDGE_CONFIG,
+    appwardenApiToken: process.env.APPWARDEN_API_TOKEN,
+  },
+)
 ```
 
 Correct:
 
 ```typescript
-createAppwardenMiddleware({
-  cacheUrl: process.env.EDGE_CONFIG,
-  vercelApiToken: process.env.VERCEL_API_TOKEN,
-  appwardenApiToken: process.env.APPWARDEN_API_TOKEN,
-})
+getAppwardenConfiguration(
+  {},
+  {
+    cacheUrl: process.env.EDGE_CONFIG,
+    vercelApiToken: process.env.VERCEL_API_TOKEN,
+    appwardenApiToken: process.env.APPWARDEN_API_TOKEN,
+    website: { lockPageSlug: "/maintenance" },
+  },
+)
 ```
 
 Edge Config requires a Vercel API token to manage the quarantine status. Without it, the schema rejects the configuration.
+
+### CRITICAL Omitting website, api, and multidomainConfig
+
+Wrong:
+
+```typescript
+getAppwardenConfiguration(
+  {},
+  {
+    appwardenApiToken: process.env.APPWARDEN_API_TOKEN,
+    cacheUrl: process.env.KV_URL,
+  },
+)
+```
+
+Correct:
+
+```typescript
+getAppwardenConfiguration(
+  {},
+  {
+    appwardenApiToken: process.env.APPWARDEN_API_TOKEN,
+    cacheUrl: process.env.KV_URL,
+    website: { lockPageSlug: "/maintenance" },
+  },
+)
+```
+
+Source: `src/schemas/use-appwarden.ts`.
+
+At least one of `website`, `api`, or `multidomainConfig` must be present so Appwarden knows which requests to protect. `multidomainConfig` is Cloudflare-universal only, so on Vercel it is `website` and/or `api`.
 
 ### HIGH Using an unrecognized cacheUrl format or wrong env var name
 
@@ -195,16 +249,20 @@ cacheUrl: process.env.KV_URL ?? process.env.UPSTASH_KV_URL
 Wrong:
 
 ```typescript
-cacheUrl: process.env.EDGE_CONFIG,
-vercelApiToken: process.env.VERCEL_API_TOKEN, // token lacks Edge Config scope
+const overrides = {
+  cacheUrl: process.env.EDGE_CONFIG,
+  vercelApiToken: process.env.VERCEL_API_TOKEN, // token lacks Edge Config scope
+}
 ```
 
 Correct:
 
 ```typescript
 // Create a Vercel API token with the Edge Config scope
-cacheUrl: process.env.EDGE_CONFIG,
-vercelApiToken: process.env.VERCEL_API_TOKEN,
+const overrides = {
+  cacheUrl: process.env.EDGE_CONFIG,
+  vercelApiToken: process.env.VERCEL_API_TOKEN,
+}
 ```
 
 The token must have permission to read and write Edge Config items for the project.
@@ -234,35 +292,38 @@ Vercel shows the full Edge Config read token only once after creation. If it is 
 Wrong:
 
 ```typescript
-website: {
-  cspMode: 'enforced',
-  cspDirectives: { 'script-src': [\"'self'\", '{{nonce}}'] },
+const website = {
+  lockPageSlug: "/maintenance",
+  cspMode: "enforced",
+  cspDirectives: { "script-src": ["self", "{{nonce}}"] },
 }
 ```
 
 Correct:
 
 ```typescript
-website: {
-  cspMode: 'enforced',
-  cspDirectives: { 'default-src': ["'self'"] },
+const website = {
+  lockPageSlug: "/maintenance",
+  cspMode: "enforced",
+  cspDirectives: { "default-src": ["self"] },
 }
 ```
 
-Vercel Edge Middleware cannot rewrite HTML to inject nonces.
+Vercel cannot rewrite HTML to inject nonces, and the schema rejects the placeholder rather than shipping it in the header.
 
 ### MEDIUM Matching static assets and API routes in the middleware matcher
 
 Wrong:
 
 ```typescript
-export const config = { matcher: ["/(.*)"] }
+export const config = { runtime: "edge", matcher: ["/(.*)"] }
 ```
 
 Correct:
 
 ```typescript
 export const config = {
+  runtime: "edge",
   matcher: [
     "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
@@ -273,7 +334,7 @@ Matching static assets and API routes increases edge usage and can cause unneces
 
 ### MEDIUM Relying on the module-level memory cache for multi-tenant Vercel deployments
 
-The Vercel runner uses a single module-level `MemoryCache` with a fixed key. If multiple logical hosts share the same runtime process, lock state can bleed across hosts. Keep `cacheUrl` and `appwardenApiToken` scoped per project.
+The Vercel runner uses a single module-level `MemoryCache` sized for one entry. If multiple logical hosts share the same runtime process, lock state can bleed across hosts. Keep `cacheUrl` and `appwardenApiToken` scoped per project.
 
 ### MEDIUM Enabling Vercel Deployment Protection without a bypass secret for automated verification
 
@@ -284,7 +345,7 @@ When Deployment Protection is enabled, automated requests to preview deployments
 Wrong:
 
 ```typescript
-{
+const overrides = {
   bypassPaths: ["health"],
   api: { basePaths: ["api"] },
 }
@@ -293,7 +354,7 @@ Wrong:
 Correct:
 
 ```typescript
-{
+const overrides = {
   bypassPaths: ["/health"],
   api: { basePaths: ["/api"] },
 }
@@ -302,6 +363,11 @@ Correct:
 Source: `src/schemas/middleware-options.ts` and `src/utils/route-matching.ts`.
 
 Vercel uses the same path-pattern schema as Cloudflare: patterns must start with `/` and use segment-boundary matching. `/api` matches `/api/users` but not `/api-docs`.
+
+## References
+
+- [upstash-kv](references/upstash-kv.md) — Upstash KV provider setup and env var names
+- [vercel-edge-config](references/vercel-edge-config.md) — Edge Config provider, read vs management endpoints
 
 ## Next Steps
 

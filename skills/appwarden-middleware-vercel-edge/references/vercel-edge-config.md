@@ -1,6 +1,6 @@
 # Vercel Edge Config Cache Provider for Appwarden
 
-Use this reference when configuring Appwarden on Vercel Edge Middleware with Vercel Edge Config as the cache provider.
+Use this reference when configuring Appwarden with Vercel Routing Middleware and Vercel Edge Config as the cache provider.
 
 ## Setup
 

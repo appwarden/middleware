@@ -194,7 +194,7 @@ skills:
         "Create or update adapter middleware files in the framework-specific location",
         "Pass Appwarden config into adapter-specific helpers",
         "Verify requests are quarantined correctly per adapter",
-        "Run /quarantine test and check /_appwarden/test",
+        "Verify a lock and unlock from Discord, Slack, or the dashboard Test control at /_appwarden/test",
       ]
     subsystems:
       - name: "Astro Cloudflare adapter"
@@ -298,7 +298,7 @@ skills:
           // relying on the lock page inheriting CSP from the middleware
         correct_pattern: |
           // Apply CSP at the framework/page level as well, or accept that the lock page may not receive middleware CSP headers
-        source: "examples/bug-reports-nextjs-cloudflare.md and examples/bug-reports-vercel.md"
+        source: "src/adapters/nextjs-cloudflare.ts and src/runners/appwarden-on-vercel.ts"
         priority: "MEDIUM"
         status: "active"
       - mistake: "Using an invalid path pattern"
@@ -346,7 +346,7 @@ skills:
       [
         "Create a standalone Cloudflare middleware worker entrypoint",
         "Configure Appwarden middleware runner and env vars",
-        "Add .github/workflows/deploy-appwarden.yml from the template",
+        "Add .github/workflows/deploy-appwarden-middleware.yml from the template",
         "Set CLOUDFLARE_ACCOUNT_ID as a repository variable and APPWARDEN_API_TOKEN/CLOUDFLARE_API_TOKEN as secrets",
         "Uncomment the appropriate trigger (workflow_dispatch, release, or push) and package manager setup",
         "Ensure the deploy step uses workingDirectory: .appwarden/generated-middleware and environment: production",
@@ -356,7 +356,7 @@ skills:
       - name: "Standalone Cloudflare worker entrypoint"
         package: "@appwarden/middleware/cloudflare"
         config_surface: "createAppwardenMiddleware((cloudflare) => ({ ... })) with env.APPWARDEN_API_TOKEN and optional CSP_MODE/CSP_DIRECTIVES"
-      - name: "deploy-appwarden.yml GitHub Actions workflow"
+      - name: "deploy-appwarden-middleware.yml GitHub Actions workflow"
         package: "appwarden/build-cloudflare-action"
         config_surface: "workflow_dispatch (default) or release/push triggers; env CLOUDFLARE_ACCOUNT_ID (vars), APPWARDEN_API_TOKEN and CLOUDFLARE_API_TOKEN (secrets); build job with appwarden/build-cloudflare-action@v3 (debug, cloudflare-account-id, appwarden-api-token); deploy job with cloudflare/wrangler-action@v4.0.0 (workingDirectory: .appwarden/generated-middleware, environment: production, secrets: APPWARDEN_API_TOKEN)"
     failure_modes:
@@ -432,7 +432,7 @@ skills:
         wrong_pattern: |
           // Merge domain config PR and expect CSP changes immediately
         correct_pattern: |
-          // Merge PR, then trigger deploy-appwarden.yml (or push/release based on triggers)
+          // Merge PR, then trigger deploy-appwarden-middleware.yml (or push/release based on triggers)
         source: "TEMPLATE--deploy-appwarden.yml triggers and cloudflare-middleware-integration.mdx"
         priority: "MEDIUM"
         status: "active"
@@ -453,10 +453,10 @@ skills:
         source: "src/schemas/use-appwarden.ts and src/schemas/middleware-options.ts"
         priority: "CRITICAL"
         status: "active"
-  - name: "Wire Appwarden into Vercel Edge Middleware"
+  - name: "Wire Appwarden into Vercel Routing Middleware"
     slug: "wire-appwarden-into-vercel-edge-middleware"
     domain: "middleware-integration"
-    description: "Integrate Appwarden with Vercel Edge Middleware, including selecting and configuring a cache provider, matcher configuration, and runtime choice."
+    description: "Integrate Appwarden with Vercel Routing Middleware, including selecting and configuring a cache provider, matcher configuration, and runtime choice."
     type: "framework"
     covers:
       [
@@ -475,7 +475,7 @@ skills:
         "Choose Upstash KV or Vercel Edge Config and set the corresponding env var (KV_URL or EDGE_CONFIG)",
         "If using Edge Config, set VERCEL_API_TOKEN with a token that can manage Edge Config",
         "Review usage-based pricing for the chosen cache provider",
-        "Deploy and verify with /_appwarden/heartbeat and /quarantine test",
+        "Deploy and verify with /_appwarden/heartbeat and the dashboard Test control at /_appwarden/test",
       ]
     subsystems:
       - name: "Vercel edge-config cache provider"
@@ -554,7 +554,7 @@ skills:
         priority: "MEDIUM"
         status: "active"
       - mistake: "Including {{nonce}} in CSP directives for Vercel"
-        mechanism: "Vercel Edge Middleware cannot rewrite HTML to inject nonces, so the schema rejects {{nonce}} placeholders on Vercel."
+        mechanism: "Vercel Routing Middleware cannot rewrite HTML to inject nonces, so the schema rejects {{nonce}} placeholders on Vercel."
         wrong_pattern: |
           website: {
             cspMode: "enforced",
@@ -585,7 +585,7 @@ skills:
           // Assuming cache is isolated per project automatically
         correct_pattern: |
           // Keep cacheUrl/appwardenApiToken scoped per project; be aware that the runtime cache is shared at the process level
-        source: "examples/bug-reports-vercel.md finding 2 and src/runners/appwarden-on-vercel.ts"
+        source: "src/runners/appwarden-on-vercel.ts"
         priority: "MEDIUM"
         status: "active"
       - mistake: "Enabling Vercel Deployment Protection without a bypass secret for automated verification"
@@ -621,7 +621,7 @@ skills:
     covers:
       [
         "Appwarden dashboard Settings > Security",
-        "API token lifecycle (one active token per org, 5-minute grace period on deletion)",
+        "API token lifecycle (up to 10 active tokens per org, scopes/domains/expiry fixed at creation, create-first rotation)",
         "mapping tokens to middleware env vars",
       ]
     tasks:
@@ -629,7 +629,7 @@ skills:
         "Create an API token at https://use.appwarden.io?to=/settings/security (Settings > Security)",
         "Copy the token immediately after creation; it is shown only once",
         "Store the token in GitHub Actions, Vercel, or Cloudflare secrets",
-        "Rotate or revoke tokens safely (deleted tokens remain valid for 5 minutes)",
+        "Rotate tokens safely (create the replacement, deploy it, then delete the old token)",
       ]
     failure_modes:
       - mistake: "Creating the API token from the wrong URL or Discord"
@@ -659,13 +659,13 @@ skills:
         source: "api-token-management.mdx Create an API token"
         priority: "HIGH"
         status: "active"
-      - mistake: "Trying to create a second token while one is already active"
-        mechanism: "Each organization can have only one active API token at a time; creating a new token requires deleting the existing token first."
+      - mistake: "Deleting the old token before the replacement is deployed"
+        mechanism: "An organization may hold up to 10 active tokens, so there is no need to take an availability hit. Deleting first leaves every environment on a dead credential until the last one is redeployed."
         wrong_pattern: |
-          // Attempt to create a second token without deleting the first
+          // Delete the token, then create a new one, then update every environment
         correct_pattern: |
-          // Delete the existing token in Settings > Security, then create a new one
-        source: "api-token-management.mdx Overview"
+          // Create the replacement, deploy it everywhere, verify the heartbeat, then delete the old token
+        source: "api-token-management.mdx Rotation and Overview"
         priority: "MEDIUM"
         status: "active"
   - name: "Configure nonce-based CSP on Cloudflare"
@@ -683,7 +683,7 @@ skills:
       ]
     tasks:
       [
-        "Edit the domain configuration file (.appwarden/domains/your-app.yml) to add csp-mode and csp-directives",
+        "Edit the domain configuration file (.appwarden/domains/your-app.yml) to add csp-mode and csp-directives under services.middleware[].options.website",
         "Open a pull request and merge the domain configuration change",
         "Redeploy the Appwarden middleware via the deploy-appwarden-middleware workflow",
         "Verify CSP headers and nonce attributes with browser DevTools",
@@ -691,7 +691,7 @@ skills:
       ]
     failure_modes:
       - mistake: "Using {{nonce}} on a platform that does not support HTML rewriting"
-        mechanism: "Nonce placeholders are only rewritten on Cloudflare Workers and Cloudflare framework adapters with HTML rewriting; Vercel and Next.js on Cloudflare (OpenNext) silently leave the placeholder in the header."
+        mechanism: "Nonce placeholders are only rewritten by Cloudflare Workers and Cloudflare framework adapters that rewrite HTML; Vercel and Next.js on Cloudflare (OpenNext) reject a directive set containing {{nonce}} in the schema instead of shipping the placeholder in the header."
         wrong_pattern: |
           website: {
             cspMode: "enforced",
@@ -834,9 +834,9 @@ skills:
       ]
     tasks:
       [
-        "Ensure the user has Manage Domains or Administer Domains permission for lock/unlock",
+        "Ensure the user has Manage Domains permission for lock/unlock/test",
         "Open https://use.appwarden.io/?to=/ to access the dashboard domain list",
-        "Trigger /quarantine test and verify /_appwarden/test shows the lock page",
+        "Use the dashboard Test control and verify /_appwarden/test shows the lock page",
         "Trigger /quarantine lock from Discord or the dashboard and confirm the lock page appears",
         "Unlock and verify the site returns to normal behavior",
         "Check the heartbeat endpoint for config errors",
@@ -862,7 +862,7 @@ skills:
         priority: "HIGH"
         status: "active"
       - mistake: "Running quarantine commands without the required dashboard permissions"
-        mechanism: "Discord command permissions alone are not enough; /quarantine lock and unlock require Manage Domains or Administer Domains dashboard permissions."
+        mechanism: "Discord command permissions alone are not enough; /quarantine lock, unlock, and the dashboard Test control all require Manage Domains. The Domains category stops at Manage, so there is no Administer Domains level."
         wrong_pattern: |
           // A Viewer tries /quarantine lock in Discord
         correct_pattern: |
@@ -870,13 +870,13 @@ skills:
         source: "roles-and-permissions.mdx Discord Command Permissions"
         priority: "HIGH"
         status: "active"
-      - mistake: "Using /quarantine test but not checking /_appwarden/test"
-        mechanism: "The test command toggles the test lock state; the only way to confirm the middleware is wired correctly is to navigate to /_appwarden/test and see the lock page."
+      - mistake: "Using the dashboard Test control but not checking /_appwarden/test"
+        mechanism: "The dashboard Test control marks the domain as testing, which locks only the /_appwarden/test route for five minutes. The only way to confirm the middleware is wired correctly is to navigate to /_appwarden/test and see the lock page. No /quarantine test command exists on Discord or Slack."
         wrong_pattern: |
-          // Run /quarantine test and assume it works without visiting the URL
+          // Choose Test in the dashboard and assume it works without visiting the URL
         correct_pattern: |
-          // Run /quarantine test, then open https://your.app/_appwarden/test in a browser
-        source: "vercel-middleware-integration.mdx Finishing up and cloudflare-middleware-integration.mdx Finishing up"
+          // Choose Test, then open https://your.app/_appwarden/test in a browser
+        source: "discord-commands.mdx, slack-commands.mdx, and verify-setup.mdx test your installation"
         priority: "MEDIUM"
         status: "active"
       - mistake: "Not knowing the dashboard URL for lock/unlock when Discord is unavailable"
@@ -908,8 +908,8 @@ skills:
         "Run pre-launch verification steps in staging",
         "Check /_appwarden/heartbeat and /_appwarden/test for clean responses",
         "Confirm the domain is verified in Settings > Security (green checkmark)",
-        "Run /quarantine test and visit /_appwarden/test to see the lock page",
-        "Run /incident test on the test domain to simulate an incident",
+        "Lock and unlock the domain, then use the dashboard Test control and visit /_appwarden/test to see the lock page",
+        "Run a test incident from the dashboard Incidents page against test.appwarden.io",
         "Inspect Cloudflare Workers Logs or Vercel dashboard logs for middleware errors",
         "Check that middleware runs on every relevant HTML route",
         "Disable debug mode after confirming correct configuration",
@@ -943,13 +943,13 @@ skills:
         source: "cloudflare-middleware-integration.mdx Finishing up and vercel-middleware-integration.mdx Finishing up"
         priority: "MEDIUM"
         status: "active"
-      - mistake: "Assuming non-HTML requests are quarantined like HTML requests"
-        mechanism: "Vercel Edge Middleware and the Next.js Cloudflare adapter pass through non-HTML requests (API, static assets) without checking lock status."
+      - mistake: "Assuming non-HTML requests are covered without configuring them"
+        mechanism: "Only HTML traffic is redirected by website. Requests under api.basePaths return the configured API lock response (default 503), bypassPaths pass through untouched, and anything else non-HTML passes through. API paths are never blocked unless they are listed."
         wrong_pattern: |
-          // Expecting API routes to be blocked during quarantine
+          // Expecting API routes to be blocked during quarantine without an api block
         correct_pattern: |
-          // Quarantine only redirects HTML requests; protect API routes separately if needed
-        source: "src/runners/appwarden-on-vercel.ts and src/adapters/nextjs-cloudflare.ts isHTMLRequest checks"
+          // api: { basePaths: ["/api"] }
+        source: "src/schemas/middleware-options.ts and domain-configuration-management.mdx options.api"
         priority: "MEDIUM"
         status: "active"
       - mistake: "Assuming the domain is verified without checking the dashboard"

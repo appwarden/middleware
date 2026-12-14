@@ -1,15 +1,16 @@
 ---
 name: appwarden-middleware-verify-setup
 description: >
-  Run pre-launch verification, domain verification, incident simulation, and troubleshooting steps for Appwarden middleware on Cloudflare or Vercel. Covers the heartbeat endpoint, dashboard domain verification, quarantine tests, platform logs, and debug cleanup. Load this skill before taking a domain to production with Appwarden.
+  Run pre-launch verification, domain verification, incident simulation, and troubleshooting steps for Appwarden middleware on Cloudflare or Vercel. Covers the heartbeat endpoint, dashboard domain verification, lock/unlock and dashboard Test checks, platform logs, and debug cleanup. Load this skill before taking a domain to production with Appwarden.
 metadata:
   type: lifecycle
   library: "@appwarden/middleware"
-  library_version: "3.17.4"
+  library_version: "3.17.16"
 sources:
-  - "appwarden/appwarden-core-b:websites/appwarden-io/docs/src/content/docs/docs/getting-started/verify-setup.mdx"
-  - "appwarden/middleware:examples/bug-reports-nextjs-cloudflare.md"
-  - "appwarden/middleware:examples/bug-reports-vercel.md"
+  - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/getting-started/verify-setup.mdx"
+  - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/knowledgebase/verifying-your-domain.mdx"
+  - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/knowledgebase/testing-before-launch.mdx"
+  - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/quarantine-your-domain.mdx"
 ---
 
 # Appwarden Middleware — Verify Setup Before Production
@@ -20,7 +21,7 @@ Run this checklist in staging before enabling Appwarden in production. A clean v
 
 1. Deploy the middleware with `debug: true`.
 2. Ensure the Appwarden dashboard shows the domain as verified.
-3. Have the Discord bot and command permissions configured, or know the dashboard URL for manual lock/unlock.
+3. Have the Discord bot or Slack app connected with command permissions configured, or know the dashboard URL for manual lock and unlock.
 
 ## Core Patterns
 
@@ -33,16 +34,42 @@ curl https://example.com/_appwarden/heartbeat
 ```
 
 - [ ] Dashboard shows the domain as verified:
-  - Open `https://use.appwarden.io/?to=/`.
-  - Navigate to Settings > Security.
-  - Confirm the Domain Verification card shows a green checkmark.
+  - Open `https://use.appwarden.io/?to=/settings/security`.
+  - Find the Domain Verification card.
+  - Confirm the domain shows a green checkmark rather than an orange pulsing pending indicator.
 
-- [ ] `/quarantine test` shows the lock page at `https://example.com/_appwarden/test`.
-- [ ] `/incident test` on a test domain behaves as expected.
-- [ ] Unlock restores normal traffic.
+- [ ] Locking with `/quarantine lock` (Discord) or `/appwarden-quarantine lock` (Slack) serves the lock page at the configured slug.
+- [ ] Unlocking restores normal traffic.
+- [ ] The dashboard **Test** control serves the lock page at `https://example.com/_appwarden/test` while the rest of the site keeps serving.
+- [ ] Incident simulation posts an incident message and thread to your Discord or Slack channel.
 - [ ] Middleware runs on every relevant HTML route (not just the homepage).
+- [ ] Requests under any configured `api.basePaths` return the API lock response while the domain is locked.
 - [ ] Platform logs show no Appwarden errors.
 - [ ] Switch `debug` to `false` after the checklist is clean.
+
+### Verify a lock and unlock
+
+```text
+Discord: /quarantine lock        then select the domain from the picker
+Slack:   /appwarden-quarantine lock example.com
+```
+
+Confirm the lock page appears, then unlock:
+
+```text
+Discord: /quarantine unlock      then select the domain from the picker
+Slack:   /appwarden-quarantine unlock example.com
+```
+
+Changes may take up to 30 seconds to propagate. Both commands refuse a domain that is not yet verified.
+
+### Verify a lock without taking the site down
+
+Testing is a dashboard control. Open the domain card at `https://use.appwarden.io`, open the dropdown next to the lock/unlock button, and choose **Test**. Only `/_appwarden/test` shows the lock page, and the test expires on its own after 5 minutes.
+
+### Simulate an incident
+
+Open the **Incidents** page in the dashboard, choose the test domain `https://test.appwarden.io`, and click **Run test incident**. A message and thread appear in your Discord or Slack channel within a few moments.
 
 ### Inspect platform logs
 
@@ -52,7 +79,7 @@ curl https://example.com/_appwarden/heartbeat
 wrangler tail appwarden-production
 ```
 
-Or in the dashboard: Workers & Pages > `appwarden-production` > Logs.
+Use the project's own Worker name when verifying a framework adapter rather than the universal middleware. Or in the dashboard: Workers & Pages > `appwarden-production` > Logs.
 
 **Vercel:**
 
@@ -68,9 +95,48 @@ Only disable debug after the heartbeat is clean and all tests pass. Debug logs a
 
 ### Understand what quarantine covers
 
-Appwarden quarantines HTML requests. Non-HTML requests such as API routes, `_next/static`, and image assets pass through the middleware without being checked. Protect API routes separately if they must be blocked during an incident.
+Quarantine acts on the route groups you configure:
+
+- HTML requests outside `bypassPaths` are redirected or rewritten to the lock page.
+- Requests under `api.basePaths` return the configured API lock response — by default `503` with `{"error":"Service unavailable"}`.
+- Requests matching `bypassPaths`, and non-HTML assets such as `_next/static` and images, pass through untouched.
+
+To block API traffic during an incident, add the paths to `api.basePaths`; to keep an endpoint reachable while the site is locked, add it to `bypassPaths`.
 
 ## Common Mistakes
+
+### CRITICAL Expecting /quarantine test to exist
+
+Wrong:
+
+```text
+Discord: /quarantine test domain:example.com
+```
+
+Correct:
+
+```text
+Dashboard > domain card > dropdown > Test
+Then open https://example.com/_appwarden/test
+```
+
+`/quarantine` has two subcommands, `lock` and `unlock`. Testing is a dashboard control, and it only locks the `/_appwarden/test` route.
+
+### CRITICAL Expecting /incident test to exist
+
+Wrong:
+
+```text
+Discord: /incident test domain:example.com
+```
+
+Correct:
+
+```text
+Dashboard > Incidents > test.appwarden.io > Run test incident
+```
+
+Incident simulation runs against the Appwarden test domain from the dashboard. `/incident` exposes `declare`, `resolve`, and `page` only.
 
 ### MEDIUM Switching debug to false before confirming the heartbeat is clean
 
@@ -104,7 +170,7 @@ Correct:
 // Verify .appwarden/linked/middleware.json is generated
 ```
 
-For Cloudflare framework adapters, `appwarden-link` syncs the dashboard configuration. If it fails, the generated config is stale or missing.
+For Cloudflare framework adapters, `appwarden-link` syncs the dashboard configuration and is fail-closed: a refused or unreachable API fails the build rather than shipping without its remote config. If the build was allowed to degrade, the generated config is incomplete by design.
 
 ### MEDIUM Not checking the correct platform logs for middleware errors
 
@@ -117,23 +183,8 @@ Wrong:
 Correct:
 
 ```text
-// Cloudflare: Workers & Pages > appwarden-production > Logs
+// Cloudflare: Workers & Pages > appwarden-production > Logs, or wrangler tail
 // Vercel: Project dashboard > Functions/Edge Middleware logs
-```
-
-### MEDIUM Assuming non-HTML requests are quarantined like HTML requests
-
-Wrong:
-
-```text
-// Expect API routes to be blocked during quarantine
-```
-
-Correct:
-
-```text
-// Quarantine only redirects HTML requests
-// Protect API routes separately if needed
 ```
 
 ### MEDIUM Assuming the domain is verified without checking the dashboard
@@ -147,11 +198,29 @@ Wrong:
 Correct:
 
 ```text
-// Open https://use.appwarden.io/?to=/ > Settings > Security
+// Open https://use.appwarden.io/?to=/settings/security
 // Wait for the green checkmark
 ```
 
 Domain verification is automatic only after a successful heartbeat. The dashboard must be checked to confirm the status changed from pending to verified.
+
+### MEDIUM Assuming non-HTML requests are covered without configuring them
+
+Wrong:
+
+```text
+// Expect API routes to be blocked during quarantine without an api block
+```
+
+Correct:
+
+```typescript
+const api = {
+  basePaths: ["/api"],
+}
+```
+
+Only HTML traffic is redirected by `website`. API paths return the API lock response, and only for the paths listed in `api.basePaths`.
 
 ## Next Steps
 

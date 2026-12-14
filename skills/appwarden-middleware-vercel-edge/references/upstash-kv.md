@@ -1,6 +1,6 @@
 # Upstash KV Cache Provider for Appwarden on Vercel
 
-Use this reference when configuring Appwarden on Vercel Edge Middleware with Upstash KV as the cache provider.
+Use this reference when configuring Appwarden with Vercel Routing Middleware and Upstash KV as the cache provider.
 
 ## Setup
 
