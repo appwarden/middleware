@@ -1,7 +1,7 @@
 ---
 name: appwarden-middleware-verify-setup
 description: >
-  Run pre-launch verification, domain verification, incident simulation, and troubleshooting steps for Appwarden middleware on Cloudflare or Vercel. Covers the heartbeat endpoint, dashboard domain verification, lock/unlock and dashboard Test checks, platform logs, and debug cleanup. Load this skill before taking a domain to production with Appwarden.
+  Run pre-launch verification, domain verification, monitor deployment review, incident simulation, and troubleshooting steps for Appwarden middleware on Cloudflare or Vercel. Covers the heartbeat endpoint, dashboard domain verification, the Monitors page and its deployment states, lock/unlock and dashboard Test checks, platform logs, and debug cleanup. Load this skill before taking a domain to production with Appwarden.
 metadata:
   type: lifecycle
   library: "@appwarden/middleware"
@@ -11,6 +11,7 @@ sources:
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/knowledgebase/verifying-your-domain.mdx"
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/knowledgebase/testing-before-launch.mdx"
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/quarantine-your-domain.mdx"
+  - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/monitor-deployments.mdx"
 ---
 
 # Appwarden Middleware — Verify Setup Before Production
@@ -42,6 +43,7 @@ curl https://example.com/_appwarden/heartbeat
 - [ ] Unlocking restores normal traffic.
 - [ ] The dashboard **Test** control serves the lock page at `https://example.com/_appwarden/test` while the rest of the site keeps serving.
 - [ ] Incident simulation posts an incident message and thread to your Discord or Slack channel.
+- [ ] The **Monitors** page shows the hostname **Healthy**, or **Alerting** while an incident is open — not **Failed** or **Verification Required**.
 - [ ] Middleware runs on every relevant HTML route (not just the homepage).
 - [ ] Requests under any configured `api.basePaths` return the API lock response while the domain is locked.
 - [ ] Platform logs show no Appwarden errors.
@@ -70,6 +72,25 @@ Testing is a dashboard control. Open the domain card at `https://use.appwarden.i
 ### Simulate an incident
 
 Open the **Incidents** page in the dashboard, choose the test domain `https://test.appwarden.io`, and click **Run test incident**. A message and thread appear in your Discord or Slack channel within a few moments.
+
+### Review the monitors behind the checks
+
+Appwarden deploys one monitor per hostname in the domain configuration: a Cloudflare Worker that reports changes to that hostname's DNS records and website responses. The **Monitors** page at `https://use.appwarden.io/?to=/monitors` shows one card per deployment, and it is the only place a deployment that never completed becomes visible, because a hostname with no successful deploy is not monitored and no incident can be raised against it.
+
+Each card shows the hostname, the deployed version, a link to the domain configuration file at the commit that last deployed it, the active incidents, and a **Last attempt** timestamp that appears only on failures.
+
+| Status                    | Meaning                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------- |
+| **Healthy**               | Deployed, no check failing                                                         |
+| **Alerting**              | Deployed, at least one incident active                                             |
+| **Deploying**             | A deployment is in progress, including a retry                                     |
+| **Failed**                | The deployment did not complete; Appwarden retries it and updates **Last attempt** |
+| **Pending deletion**      | The hostname left the configuration; the deletion is queued                        |
+| **Deleted**               | The deletion completed and the Worker is gone. Final state, not a failure          |
+| **Deletion failed**       | The deletion did not complete; the deletion job retries it                         |
+| **Verification Required** | A button, not a badge: the domain is unverified, so the monitor cannot check it    |
+
+**Healthy** and **Alerting** are both deployed states; which one a card shows depends on whether an incident is open against that hostname. Deleting a monitor is a configuration change rather than a dashboard action: remove the hostname, or its `monitors` entries, and merge to the default branch, and the card moves through **Pending deletion** to **Deleted** on its own. Neither state needs anything from you. A **Failed** card that keeps reappearing with a fresher **Last attempt** is a configuration or build problem — start with the pull request that deployed it and its workflow run.
 
 ### Inspect platform logs
 
@@ -203,6 +224,23 @@ Correct:
 ```
 
 Domain verification is automatic only after a successful heartbeat. The dashboard must be checked to confirm the status changed from pending to verified.
+
+### MEDIUM Treating a Deleted monitor as a failed deployment
+
+Wrong:
+
+```text
+// The Monitors card says Deleted, so that hostname's deploy failed
+```
+
+Correct:
+
+```text
+// Deleted is the end of a removal: the hostname left the domain configuration
+// A deployment that never completed shows Failed with a Last attempt timestamp
+```
+
+**Deleted** is the removal job finishing, not an error, and it needs no action. **Failed** and **Deletion failed** are the states that retry, and **Last attempt** is what tells a monitor that failed once from one that has been failing for hours.
 
 ### MEDIUM Assuming non-HTML requests are covered without configuring them
 

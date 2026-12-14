@@ -191,7 +191,7 @@ skills:
     type: "lifecycle"
     domain: "operations-testing"
     path: "skills/appwarden-middleware-verify-setup/SKILL.md"
-    description: "Run pre-launch verification, domain verification, incident simulation, and troubleshooting steps for Appwarden middleware setups."
+    description: "Run pre-launch verification, domain verification, monitor deployment review, incident simulation, and troubleshooting steps for Appwarden middleware setups."
     requires:
       - "appwarden-middleware-get-started"
       - "appwarden-middleware-quarantine"
@@ -200,5 +200,52 @@ skills:
       - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/knowledgebase/verifying-your-domain.mdx"
       - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/knowledgebase/testing-before-launch.mdx"
       - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/quarantine-your-domain.mdx"
+      - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/monitor-deployments.mdx"
+    subsystems: []
+    references: []
+
+  - name: "Set up notification channels"
+    slug: "appwarden-middleware-notification-channels"
+    type: "core"
+    domain: "notifications-alerting"
+    path: "skills/appwarden-middleware-notification-channels/SKILL.md"
+    description: "Create and run Appwarden notification channels at Settings > Notifications: webhook channels on a DNS-verified host, email channels to organization members, the event catalogue, delivery history, send limits and retention."
+    requires: []
+    sources:
+      - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/notifications.mdx"
+      - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/integrations/notification-webhooks.mdx"
+      - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/roles-and-permissions.mdx"
+    subsystems: []
+    references: []
+
+  - name: "Receive notification webhooks"
+    slug: "appwarden-middleware-notification-webhooks"
+    type: "framework"
+    domain: "notifications-alerting"
+    path: "skills/appwarden-middleware-notification-webhooks/SKILL.md"
+    description: "Build and debug the endpoint that receives Appwarden webhooks: signature verification, response codes, retries versus redelivery, and signing-secret rotation."
+    requires:
+      - "appwarden-middleware-notification-channels"
+    sources:
+      - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/integrations/notification-webhooks.mdx"
+      - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/notifications.mdx"
+    subsystems:
+      - "signed-delivery-envelope"
+      - "signature-verification"
+      - "retry-and-redelivery"
+    references: []
+
+  - name: "Manage incident lifecycles"
+    slug: "appwarden-middleware-incident-management"
+    type: "lifecycle"
+    domain: "operations-testing"
+    path: "skills/appwarden-middleware-incident-management/SKILL.md"
+    description: "Declare, resolve, rehearse, and page on Appwarden incidents, and trace a detected incident's configuration diff to the change that resolves it."
+    requires: []
+    sources:
+      - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/incident-management.mdx"
+      - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/integrations/pagerduty-integration.mdx"
+      - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/notifications.mdx"
+      - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/roles-and-permissions.mdx"
     subsystems: []
     references: []
