@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.18.0](https://github.com/appwarden/middleware/compare/@appwarden/middleware@3.17.16...@appwarden/middleware@3.18.0) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** cap the crossed-major overrides at the verified major ([9acea87](https://github.com/appwarden/middleware/commit/9acea87c3205c31d84324d34c2137e860ebf6188))
+* **deps:** clear the outstanding audit advisories ([5ed1d84](https://github.com/appwarden/middleware/commit/5ed1d84d05ad9925e49aaf2f5af1fae381be9f46))
+* **deps:** override vulnerable cross-spawn, tar, and ws ([9a60dab](https://github.com/appwarden/middleware/commit/9a60dab9135d0e36f00e7edd164867352a9d55ba))
+* **middleware:** align the schema's messages with its fields ([4d81394](https://github.com/appwarden/middleware/commit/4d81394cd17b8a45b4074f91b49ae04ae26dded3))
+* **middleware:** keep the new exports entry un-prefixed ([ec5b92f](https://github.com/appwarden/middleware/commit/ec5b92f50c3a7496eed38bd4c66207eded5adc54))
+* **middleware:** tighten link, subdomain and link-cap validation ([d9f7b70](https://github.com/appwarden/middleware/commit/d9f7b701756d0e2fa60581745a8c44840b8c5d8d))
+* **skills:** add notification and incident skills and cover monitors ([bd6bbcd](https://github.com/appwarden/middleware/commit/bd6bbcd2d6d24954aaa9663947b879432c676a09)), closes [#486](https://github.com/appwarden/middleware/issues/486)
+* **skills:** correct CSP config nesting and token transport guidance ([dbe3ee9](https://github.com/appwarden/middleware/commit/dbe3ee9e681f309e2775ddceca89e0e90e92cc19))
+* **skills:** harden the webhook verification example and tighten wording ([b743871](https://github.com/appwarden/middleware/commit/b743871aa72f11a3f737ccf31ad20704b4f1025e))
+
+
+### Features
+
+* **middleware:** publish the domain-configuration schema as a subpath ([82fbcab](https://github.com/appwarden/middleware/commit/82fbcab33e6838fb712967190ed4cb760d624ff7)), closes [npm/cli#9969](https://github.com/npm/cli/issues/9969)
+
 ## [3.17.16](https://github.com/appwarden/middleware/compare/@appwarden/middleware@3.17.15...@appwarden/middleware@3.17.16) (2026-11-12)
 
 
