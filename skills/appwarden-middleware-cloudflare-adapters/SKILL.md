@@ -1,15 +1,16 @@
 ---
 name: appwarden-middleware-cloudflare-adapters
 description: >
-  Add @appwarden/middleware to Cloudflare adapter projects: Astro, React Router, TanStack Start, and Next.js (OpenNext). Covers appwarden-link, middleware file placement, getAppwardenConfiguration, and the CSP/adapter capability matrix. Load this skill when a user is wiring Appwarden into a Cloudflare framework adapter.
+  Add @appwarden/middleware to Cloudflare adapter projects: Astro, React Router, TanStack Start, and Next.js (OpenNext). Covers appwarden-link, middleware file placement, getAppwardenConfiguration, the environment-variable access each adapter uses, and the CSP/adapter capability matrix. Load this skill when a user is wiring Appwarden into a Cloudflare framework adapter.
 metadata:
   type: framework
   library: "@appwarden/middleware"
-  library_version: "3.17.4"
+  library_version: "3.17.16"
 requires:
   - "appwarden-middleware-get-started"
 sources:
-  - "appwarden/appwarden-core-b:websites/appwarden-io/docs/src/content/docs/docs/guides/cloudflare-middleware-integration.mdx"
+  - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/cloudflare-middleware-integration.mdx"
+  - "appwarden/middleware:README.md"
   - "appwarden/middleware:src/adapters/"
   - "appwarden/middleware:src/bundles/cloudflare.ts"
   - "appwarden/middleware:src/schemas/middleware-options.ts"
@@ -42,6 +43,8 @@ npm install @appwarden/middleware
 3. Add `.appwarden/linked/` to `.gitignore`.
 4. Create the adapter-specific middleware file shown below for your framework.
 
+`appwarden-link` reads `APPWARDEN_API_TOKEN` from the build environment and is fail-closed: a refused or unreachable Appwarden API fails the build rather than shipping without its remote config.
+
 ## Core Patterns
 
 ### New configuration format
@@ -50,7 +53,7 @@ The Cloudflare adapters use the flat `middleware.json` configuration. Runtime ca
 
 ```typescript
 getAppwardenConfiguration(appwardenConfig, {
-  appwardenApiToken: context.locals.runtime.env.APPWARDEN_API_TOKEN,
+  appwardenApiToken: env.APPWARDEN_API_TOKEN,
   debug: true,
   bypassPaths: ["/health", "/api/health"],
   api: {
@@ -67,40 +70,49 @@ getAppwardenConfiguration(appwardenConfig, {
 - `bypassPaths` are matched before `api` and pass through without a lock check.
 - Paths in `api.basePaths` and `bypassPaths` use segment-boundary matching: `/api` matches `/api/users` but not `/api-docs`.
 
+`lockPageSlug` and the CSP fields live inside `website`. A top-level `lockPageSlug` or `contentSecurityPolicy` is not part of the schema and is dropped before validation.
+
 ### Astro Cloudflare adapter
 
 ```typescript
 // src/middleware.ts
-import { defineMiddleware } from "astro:middleware"
 import {
   createAppwardenMiddleware,
   getAppwardenConfiguration,
 } from "@appwarden/middleware/cloudflare/astro"
+import { sequence } from "astro:middleware"
+import { env } from "cloudflare:workers"
 import appwardenConfig from "../.appwarden/linked/middleware.json"
 
-const appwarden = createAppwardenMiddleware((context) =>
+const appwarden = createAppwardenMiddleware(() =>
   getAppwardenConfiguration(appwardenConfig, {
-    appwardenApiToken: context.locals.runtime.env.APPWARDEN_API_TOKEN,
+    appwardenApiToken: env.APPWARDEN_API_TOKEN,
     debug: true,
   }),
 )
 
-export const onRequest = defineMiddleware((context, next) => {
-  return appwarden(context, next)
-})
+export const onRequest = sequence(appwarden)
 ```
+
+Requires an SSR Astro project (`output: "server"` or `"hybrid"`) with the `@astrojs/cloudflare` adapter.
 
 ### React Router Cloudflare adapter
 
+Enable the middleware future flag:
+
 ```typescript
 // react-router.config.ts
+import type { Config } from "@react-router/dev/config"
+
 export default {
   ssr: true,
   future: {
     v8_middleware: true,
   },
-}
+} satisfies Config
 ```
+
+Add the middleware to the root route, together with a root `loader` so the middleware is invoked on every server request and client-side navigation:
 
 ```typescript
 // app/root.tsx
@@ -108,82 +120,87 @@ import {
   createAppwardenMiddleware,
   getAppwardenConfiguration,
 } from "@appwarden/middleware/cloudflare/react-router"
+import { env } from "cloudflare:workers"
 import appwardenConfig from "../.appwarden/linked/middleware.json"
+import type { Route } from "./+types/root"
+
+export const loader: Route.LoaderFunction = () => null
 
 export const middleware = [
-  createAppwardenMiddleware((context) =>
+  createAppwardenMiddleware(() =>
     getAppwardenConfiguration(appwardenConfig, {
-      appwardenApiToken: context.cloudflare.env.APPWARDEN_API_TOKEN,
-      debug: true,
+      appwardenApiToken: env.APPWARDEN_API_TOKEN,
+      website: {
+        lockPageSlug: env.APPWARDEN_LOCK_PAGE_SLUG,
+      },
     }),
   ),
 ]
 ```
 
-### TanStack Start Cloudflare adapter
+Add a catch-all route so unmatched paths — including `/_appwarden/heartbeat` and `/_appwarden/test` — still run the root middleware:
 
 ```typescript
-// app.config.ts or app/ssr.tsx
-import { createMiddleware } from "@tanstack/react-start"
+// app/routes.ts
+import { type RouteConfig, index, route } from "@react-router/dev/routes"
+
+export default [
+  index("routes/home.tsx"),
+  route("*", "routes/catch-all.tsx"),
+] satisfies RouteConfig
+```
+
+### TanStack Start Cloudflare adapter
+
+Global request middleware is registered in `start.ts`, not in `app.config.ts`:
+
+```typescript
+// src/start.ts
 import {
   createAppwardenMiddleware,
   getAppwardenConfiguration,
 } from "@appwarden/middleware/cloudflare/tanstack-start"
+import { createMiddleware, createStart } from "@tanstack/react-start"
+import { env } from "cloudflare:workers"
 import appwardenConfig from "../.appwarden/linked/middleware.json"
 
-const appwarden = createAppwardenMiddleware((context) =>
-  getAppwardenConfiguration(appwardenConfig, {
-    appwardenApiToken: context.cloudflare.env.APPWARDEN_API_TOKEN,
-    debug: true,
-  }),
+const appwardenMiddleware = createMiddleware().server(
+  createAppwardenMiddleware(() =>
+    getAppwardenConfiguration(appwardenConfig, {
+      appwardenApiToken: env.APPWARDEN_API_TOKEN,
+      debug: true,
+    }),
+  ),
 )
 
-export default createMiddleware().server(appwarden)
+export const startInstance = createStart(() => ({
+  requestMiddleware: [appwardenMiddleware],
+}))
 ```
 
 ### Next.js Cloudflare (OpenNext) adapter
 
-Next.js 15 and earlier:
-
 ```typescript
-// middleware.ts
+// middleware.ts (Next.js 15 and earlier) — or proxy.ts (Next.js 16+)
 import {
   createAppwardenMiddleware,
   getAppwardenConfiguration,
 } from "@appwarden/middleware/cloudflare/nextjs"
 import appwardenConfig from "./.appwarden/linked/middleware.json"
-
-export default createAppwardenMiddleware((request) =>
-  getAppwardenConfiguration(appwardenConfig, {
-    appwardenApiToken: request.cloudflare.env.APPWARDEN_API_TOKEN,
-    debug: true,
-  }),
-)
 
 export const config = {
-  matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 }
-```
 
-Next.js 16+ uses `proxy.ts` instead of `middleware.ts`:
-
-```typescript
-// proxy.ts
-import {
-  createAppwardenMiddleware,
-  getAppwardenConfiguration,
-} from "@appwarden/middleware/cloudflare/nextjs"
-import appwardenConfig from "./.appwarden/linked/middleware.json"
-
-export default createAppwardenMiddleware((request) =>
+export default createAppwardenMiddleware((runtime) =>
   getAppwardenConfiguration(appwardenConfig, {
-    appwardenApiToken: request.cloudflare.env.APPWARDEN_API_TOKEN,
+    appwardenApiToken: runtime.env.APPWARDEN_API_TOKEN,
     debug: true,
   }),
 )
 ```
+
+The body is identical in both filenames. The Next.js adapter applies CSP headers only; `{{nonce}}` is rejected.
 
 ## Common Mistakes
 
@@ -233,6 +250,88 @@ appwarden-link --fqdn=your.app && astro build
 
 When `ignore-scripts` is set to `true`, `prebuild` scripts are skipped automatically. The framework build then runs without the generated `.appwarden/linked/middleware.json` file.
 
+### HIGH Reading bindings from the framework context instead of cloudflare:workers
+
+Wrong:
+
+```typescript
+// Astro
+createAppwardenMiddleware((context) =>
+  getAppwardenConfiguration(appwardenConfig, {
+    appwardenApiToken: context.locals.runtime.env.APPWARDEN_API_TOKEN,
+  }),
+)
+
+// Next.js
+createAppwardenMiddleware((request) =>
+  getAppwardenConfiguration(appwardenConfig, {
+    appwardenApiToken: request.cloudflare.env.APPWARDEN_API_TOKEN,
+  }),
+)
+```
+
+Correct:
+
+```typescript
+import { env } from "cloudflare:workers"
+
+// Astro and React Router
+createAppwardenMiddleware(() =>
+  getAppwardenConfiguration(appwardenConfig, {
+    appwardenApiToken: env.APPWARDEN_API_TOKEN,
+  }),
+)
+
+// Next.js passes the runtime as the callback argument
+createAppwardenMiddleware((runtime) =>
+  getAppwardenConfiguration(appwardenConfig, {
+    appwardenApiToken: runtime.env.APPWARDEN_API_TOKEN,
+  }),
+)
+```
+
+TanStack Start's config callback takes no arguments, so a `(context) => …` callback is a type error there, and React Router's optional argument is an unused runtime. Astro and Next.js pass a runtime object whose `env` is the Worker environment; it is not nested under `locals.runtime` or `cloudflare`.
+
+### HIGH Omitting the React Router catch-all route
+
+Wrong:
+
+```typescript
+// app/routes.ts — only the pages the app declares
+export default [index("routes/home.tsx")] satisfies RouteConfig
+```
+
+Correct:
+
+```typescript
+export default [
+  index("routes/home.tsx"),
+  route("maintenance", "routes/maintenance.tsx"),
+  route("*", "routes/catch-all.tsx"),
+] satisfies RouteConfig
+```
+
+React Router middleware only runs on matched routes. Without a catch-all, `/_appwarden/heartbeat` and `/_appwarden/test` never reach the root middleware, and Appwarden reports the domain as uninstalled.
+
+### HIGH Placing the React Router middleware anywhere but the root route
+
+Wrong:
+
+```typescript
+// app/routes/dashboard.tsx
+export const middleware = [createAppwardenMiddleware(buildConfigForThisRoute)]
+```
+
+Correct:
+
+```typescript
+// app/root.tsx
+export const middleware = [createAppwardenMiddleware(buildConfig)]
+export const loader: Route.LoaderFunction = () => null
+```
+
+Root middleware runs for every nested route. Middleware on a leaf route only protects that route.
+
 ### MEDIUM Committing .appwarden/linked/ to source control
 
 Wrong:
@@ -248,7 +347,7 @@ Correct:
 .appwarden/linked/
 ```
 
-The generated file is produced at build time and should not be committed.
+The generated file is produced at build time and must not be committed.
 
 ### HIGH Using nonce-based CSP on the Next.js Cloudflare adapter
 
@@ -258,7 +357,7 @@ Wrong:
 csp-mode: enforced
 csp-directives:
   script-src:
-    - "'self'"
+    - "self"
     - "{{nonce}}"
 ```
 
@@ -268,27 +367,30 @@ Correct:
 csp-mode: enforced
 csp-directives:
   script-src:
-    - "'self'"
+    - "self"
 ```
 
-The OpenNext adapter applies CSP headers only before the origin; it does not rewrite HTML to inject nonces. Use headers-only CSP directives for this adapter.
+The OpenNext adapter applies CSP headers only before the origin; it does not rewrite HTML to inject nonces. The schema rejects `{{nonce}}` for this adapter. Use the universal middleware if you need nonces on Next.js.
 
 ### HIGH Placing Next.js middleware.ts at the project root when the app uses src/ layout
 
 Wrong:
 
 ```text
-// websites/appwarden-io/landing/middleware.ts
-// app uses src/app layout
+// Next.js app with a src/ directory
+middleware.ts
+src/app/page.tsx
 ```
 
 Correct:
 
 ```text
-// websites/appwarden-io/landing/src/middleware.ts
+// Next.js app with a src/ directory
+src/middleware.ts
+src/app/page.tsx
 ```
 
-Next.js only loads `middleware.ts` from the project root or from `src/` depending on the layout. A misplaced file means the middleware never runs.
+Next.js resolves middleware from the project root or from `src/` depending on the layout, and never both. A misplaced file means the middleware never runs.
 
 ### HIGH Using middleware.ts instead of proxy.ts for Next.js 16+
 
@@ -304,7 +406,7 @@ Correct:
 // proxy.ts in a Next.js 16+ project
 ```
 
-Next.js 16 renamed middleware to `proxy.ts`. A `middleware.ts` file is silently ignored in Next.js 16+ projects.
+Next.js 16 renamed the convention to `proxy.ts`; `middleware.ts` is deprecated there.
 
 ### HIGH Forgetting the v8_middleware flag in React Router config
 
@@ -327,7 +429,7 @@ React Router ignores middleware exports unless `future.v8_middleware: true` is s
 
 ### MEDIUM Serving the lock page without the configured CSP headers
 
-Both the Vercel runner and the Next.js Cloudflare adapter short-circuit with `NextResponse.next()` when the request is already on the lock page, bypassing CSP header injection. Apply CSP at the framework/page level for the lock page, or accept that the lock page may not receive middleware CSP headers.
+Both the Vercel runner and the Next.js Cloudflare adapter short-circuit with `NextResponse.next()` when the request is already on the lock page, bypassing CSP header injection. Apply CSP at the page level for the lock page, or accept that it may not receive middleware CSP headers.
 
 ### HIGH Using an invalid path pattern
 
@@ -357,7 +459,7 @@ Wrong:
 
 ```typescript
 getAppwardenConfiguration(appwardenConfig, {
-  appwardenApiToken: context.cloudflare.env.APPWARDEN_API_TOKEN,
+  appwardenApiToken: env.APPWARDEN_API_TOKEN,
   website: { lockPageSlug: "/maintenance" },
   multidomainConfig: {
     "api.example.com": { api: { basePaths: ["/api"] } },
@@ -369,7 +471,7 @@ Correct:
 
 ```typescript
 getAppwardenConfiguration(appwardenConfig, {
-  appwardenApiToken: context.cloudflare.env.APPWARDEN_API_TOKEN,
+  appwardenApiToken: env.APPWARDEN_API_TOKEN,
   website: { lockPageSlug: "/maintenance" },
 })
 ```
@@ -377,6 +479,13 @@ getAppwardenConfiguration(appwardenConfig, {
 Source: `src/schemas/use-appwarden.ts`.
 
 `multidomainConfig` is only supported by the standalone Cloudflare universal workflow. Framework adapters should use top-level `website`, `api`, and `bypassPaths` only.
+
+## References
+
+- [astro](references/astro.md) — Astro Cloudflare adapter detail
+- [react-router](references/react-router.md) — React Router adapter, catch-all route, worker entry
+- [tanstack-start](references/tanstack-start.md) — TanStack Start `start.ts` registration
+- [nextjs-cloudflare](references/nextjs-cloudflare.md) — Next.js/OpenNext middleware location and CSP limits
 
 ## Next Steps
 

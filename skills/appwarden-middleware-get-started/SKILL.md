@@ -5,7 +5,7 @@ description: >
 metadata:
   type: lifecycle
   library: "@appwarden/middleware"
-  library_version: "3.17.4"
+  library_version: "3.17.16"
 requires: []
 sources:
   - "appwarden/middleware:README.md"
@@ -16,7 +16,7 @@ sources:
 
 # Appwarden Middleware — Get Started
 
-Install `@appwarden/middleware` and wire it into a Cloudflare Worker or Vercel Edge Middleware. You can do this before or after completing Appwarden organization onboarding, but you must finish onboarding to create a valid API token in the dashboard and complete the installation.
+Install `@appwarden/middleware` and wire it into a Cloudflare Worker or Vercel Routing Middleware. You can do this before or after completing Appwarden organization onboarding, but you must finish onboarding to create a valid API token in the dashboard and complete the installation.
 
 ## Setup
 
@@ -26,13 +26,15 @@ Install `@appwarden/middleware` and wire it into a Cloudflare Worker or Vercel E
 npm install @appwarden/middleware
 ```
 
-2. Create an API token in the Appwarden dashboard at `https://use.appwarden.io/?to=/settings/security` (Settings > Security). Copy it immediately — it is shown only once.
+2. Before the token exists, onboarding must be far enough along that the dashboard opens. If the user has not yet accepted the Terms of Service and started the 14-day trial, do that first (see `appwarden-middleware-onboard-organization`). Accepting the terms is per member, but only an owner or admin can start the trial, and the dashboard stays closed to everyone until one does.
 
-3. Store the token as a secret:
+3. Create an API token in the Appwarden dashboard at `https://use.appwarden.io/?to=/settings/security` (Settings > Security). Name the token, choose its scopes, domains, and expiry, then copy it immediately — it is shown only once, and the modal requires a confirmation checkbox acknowledging you have stored it before it closes.
+
+4. Store the token as a secret:
    - Cloudflare: `wrangler secret put APPWARDEN_API_TOKEN` (see https://developers.cloudflare.com/workers/configuration/secrets/)
    - Vercel: add `APPWARDEN_API_TOKEN` to Project Settings > Environment Variables
 
-4. Wire the middleware with `debug: true` during first setup.
+5. Wire the middleware with `debug: true` during first setup.
 
 ## How to Choose Cloudflare vs Vercel
 
@@ -116,12 +118,15 @@ import {
 } from "@appwarden/middleware/cloudflare"
 import appwardenConfig from "../.appwarden/linked/middleware.json"
 
-export default createAppwardenMiddleware((cloudflare) =>
+const appwardenHandler = createAppwardenMiddleware((cloudflare) =>
   getAppwardenConfiguration(appwardenConfig, {
     appwardenApiToken: cloudflare.env.APPWARDEN_API_TOKEN,
     debug: true,
   }),
 )
+
+// A module Worker runs the object's `fetch` handler, so export the handler object
+export default { fetch: appwardenHandler }
 ```
 
 `appwarden-link --fqdn=your.app` writes the generated configuration to `.appwarden/linked/middleware.json`. Keep this directory out of source control.
@@ -149,7 +154,7 @@ getAppwardenConfiguration(appwardenConfig, {
 - `website` defines the lock page and CSP for HTML traffic.
 - `multidomainConfig` maps hostnames to per-hostname options for Cloudflare universal middleware.
 
-### Minimal Vercel Edge Middleware
+### Minimal Vercel Routing Middleware
 
 ```typescript
 import {
@@ -189,19 +194,15 @@ After deploying, check `https://your.app/_appwarden/heartbeat`. A clean response
 ### Switch debug off after confirming the setup
 
 ```typescript
-import {
-  createAppwardenMiddleware,
-  getAppwardenConfiguration,
-} from "@appwarden/middleware/cloudflare"
-import appwardenConfig from "../.appwarden/linked/middleware.json"
-
-export default createAppwardenMiddleware((cloudflare) =>
+const appwardenHandler = createAppwardenMiddleware((cloudflare) =>
   getAppwardenConfiguration(appwardenConfig, {
     appwardenApiToken: cloudflare.env.APPWARDEN_API_TOKEN,
     debug: false,
   }),
 )
 ```
+
+The rest of the Worker entry is the same as above; only `debug` changes.
 
 ## Common Mistakes
 
@@ -227,12 +228,14 @@ import {
 } from "@appwarden/middleware/cloudflare"
 import appwardenConfig from "../.appwarden/linked/middleware.json"
 
-export default createAppwardenMiddleware((cloudflare) =>
+const appwardenHandler = createAppwardenMiddleware((cloudflare) =>
   getAppwardenConfiguration(appwardenConfig, {
     appwardenApiToken: cloudflare.env.APPWARDEN_API_TOKEN,
     debug: true,
   }),
 )
+
+export default { fetch: appwardenHandler }
 ```
 
 The API token is a secret. Hardcoding it exposes the credential and prevents Appwarden from validating the lock status.
@@ -255,7 +258,7 @@ wrangler secret put APPWARDEN_API_TOKEN
 
 Wrangler vars are visible in plain text in the Cloudflare dashboard. The token must be uploaded as a secret so it is encrypted and only available at runtime.
 
-### HIGH Passing appwardenApiHostname to getAppwardenConfiguration
+### MEDIUM Hardcoding appwardenApiHostname
 
 Wrong:
 
@@ -280,7 +283,7 @@ getAppwardenConfiguration(appwardenConfig, {
 })
 ```
 
-The `appwardenApiHostname` override is reserved for internal testing. Agents wiring adapter config should never provide it.
+`appwardenApiHostname` is reserved for internal testing: leave it unset and Appwarden uses the production API. The schema accepts it, and a staging setup may supply it from an environment variable, but it must never be hardcoded or invented — a wrong host sends every lock-status check to a host that cannot answer.
 
 ### MEDIUM Leaving debug disabled during initial setup
 

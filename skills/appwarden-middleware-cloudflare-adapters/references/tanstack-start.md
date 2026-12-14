@@ -4,39 +4,53 @@ Use this reference when wiring Appwarden into a TanStack Start app deployed with
 
 ## Prerequisites
 
-- TanStack Start project with `@tanstack/react-start` installed.
+- TanStack Start project configured for Cloudflare Workers.
 - `appwarden-link --fqdn=your.app` configured as a prebuild script.
 - `.appwarden/linked/` added to `.gitignore`.
 
 ## Middleware file
 
-Create `app.config.ts` or `app/ssr.tsx` with `createMiddleware`:
+TanStack Start registers global request middleware in `start.ts` — not in `app.config.ts` or `app/ssr.tsx`:
 
 ```typescript
-import { createMiddleware } from "@tanstack/react-start"
+// src/start.ts
 import {
   createAppwardenMiddleware,
   getAppwardenConfiguration,
 } from "@appwarden/middleware/cloudflare/tanstack-start"
+import { createMiddleware, createStart } from "@tanstack/react-start"
+import { env } from "cloudflare:workers"
 import appwardenConfig from "../.appwarden/linked/middleware.json"
 
-const appwarden = createAppwardenMiddleware((context) =>
-  getAppwardenConfiguration(appwardenConfig, {
-    appwardenApiToken: context.cloudflare.env.APPWARDEN_API_TOKEN,
-    debug: true,
-  }),
+const appwardenMiddleware = createMiddleware().server(
+  createAppwardenMiddleware(() =>
+    getAppwardenConfiguration(appwardenConfig, {
+      appwardenApiToken: env.APPWARDEN_API_TOKEN,
+      debug: true,
+    }),
+  ),
 )
 
-export default createMiddleware().server(appwarden)
+export const startInstance = createStart(() => ({
+  requestMiddleware: [appwardenMiddleware],
+}))
 ```
+
+The middleware reaches the app through `createStart(() => ({ requestMiddleware: [...] }))`. Exporting `createMiddleware().server(appwarden)` as the module default does not register it.
 
 ## Environment access
 
-TanStack Start Cloudflare exposes the Worker environment on `context.cloudflare.env`. Access `APPWARDEN_API_TOKEN` there.
+Import the Worker environment from the `cloudflare:workers` module:
+
+```typescript
+import { env } from "cloudflare:workers"
+```
+
+The config callback takes no arguments, so `(context) => context.cloudflare.env…` is both wrong and a type error.
 
 ## CSP notes
 
-TanStack Start Cloudflare supports HTML rewriting, so `{{nonce}}` CSP directives work. Add `nonce` attributes to inline scripts and styles.
+TanStack Start Cloudflare supports HTML rewriting, so `{{nonce}}` CSP directives work. The middleware adds the `nonce` attribute itself.
 
 ## Common gotchas
 

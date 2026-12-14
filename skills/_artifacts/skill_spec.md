@@ -1,40 +1,43 @@
 # @appwarden/middleware — Skill Spec
 
-@appwarden/middleware provides edge middleware for Cloudflare and Vercel that can instantly disable user interaction with a site by routing traffic to a lock page and enforcing CSP. It focuses on safe quarantine flows and configuration for Cloudflare adapters, standalone middleware, and Vercel Edge Middleware. This spec targets version 3.16.3 and incorporates setup notes, bug reports, source-level validation rules, and the official Appwarden integration and onboarding guides.
+@appwarden/middleware provides edge middleware for Cloudflare and Vercel that can instantly disable user interaction with a site by routing traffic to a lock page and enforcing CSP. It focuses on safe quarantine flows and configuration for Cloudflare adapters, standalone middleware, and Vercel Routing Middleware. This spec targets version 3.17.16 and incorporates setup notes, bug reports, source-level validation rules, and the official Appwarden integration and onboarding guides.
 
 ## Domains
 
-| Domain                                | Description                                           | Skills                                                                                                                                                                            |
-| ------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Middleware integration                | Wiring Appwarden into Cloudflare and Vercel runtimes. | Get started with Appwarden middleware; Wire Appwarden into Cloudflare adapters; Standalone Cloudflare middleware with GitHub workflow; Wire Appwarden into Vercel Edge Middleware |
-| Security & policy configuration       | Tokens, CSP, and lock page configuration.             | Manage Appwarden API token in dashboard; Configure nonce-based CSP on Cloudflare; Create and configure Appwarden lock page                                                        |
-| Operations, testing & troubleshooting | Operating, testing, and debugging Appwarden setups.   | Onboard your Appwarden organization; Get started with Appwarden middleware; Quarantine, unlock, and test a domain; Verify setup before production and debug issues                |
+| Domain                                | Description                                           | Skills                                                                                                                                                                               |
+| ------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Middleware integration                | Wiring Appwarden into Cloudflare and Vercel runtimes. | Get started with Appwarden middleware; Wire Appwarden into Cloudflare adapters; Standalone Cloudflare middleware with GitHub workflow; Wire Appwarden into Vercel Routing Middleware |
+| Security & policy configuration       | Tokens, CSP, and lock page configuration.             | Manage Appwarden API token in dashboard; Configure nonce-based CSP on Cloudflare; Create and configure Appwarden lock page                                                           |
+| Operations, testing & troubleshooting | Operating, testing, and debugging Appwarden setups.   | Onboard your Appwarden organization; Get started with Appwarden middleware; Quarantine, unlock, and test a domain; Verify setup before production and debug issues                   |
 
 ## Skill Inventory
 
-| Skill                                                 | Type      | Domain                                | What it covers                                                                                                                                         | Failure modes |
-| ----------------------------------------------------- | --------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| Onboard your Appwarden organization                   | lifecycle | Operations, testing & troubleshooting | Discord bot, GitHub App, domain configuration repo, dashboard onboarding                                                                               | 4             |
-| Get started with Appwarden middleware                 | lifecycle | Operations, testing & troubleshooting | Install concurrently with onboarding, minimal config, first heartbeat, domain verification                                                             | 4             |
-| Wire Appwarden into Cloudflare adapters               | framework | Middleware integration                | Astro, React Router, TanStack Start, Next.js/OpenNext adapter wiring, appwarden-link                                                                   | 8             |
-| Standalone Cloudflare middleware with GitHub workflow | framework | Middleware integration                | Standalone Worker, deploy-appwarden.yml template, build and deploy steps, required secrets                                                             | 7             |
-| Wire Appwarden into Vercel Edge Middleware            | framework | Middleware integration                | Vercel Edge Middleware, matcher/runtime, Upstash KV and Edge Config cache provider selection, Edge Config endpoint/reads, Deployment Protection bypass | 10            |
-| Manage Appwarden API token in dashboard               | core      | Security & policy configuration       | Creating, rotating, and revoking API tokens (Settings > Security)                                                                                      | 4             |
-| Configure nonce-based CSP on Cloudflare               | core      | Security & policy configuration       | Nonce CSP config, domain configuration file, redeploy workflow                                                                                         | 6             |
-| Create and configure Appwarden lock page              | core      | Security & policy configuration       | Lock page route, UX, website.lockPageSlug validation                                                                                                   | 3             |
-| Quarantine, unlock, and test a domain                 | lifecycle | Operations, testing & troubleshooting | Quarantine/test/unlock flows, heartbeat verification, Discord permissions, dashboard UI path                                                           | 5             |
-| Verify setup before production and debug issues       | lifecycle | Operations, testing & troubleshooting | Pre-launch checklist, domain verification, incident simulation, debug cleanup                                                                          | 5             |
+| Skill                                                 | Type      | Domain                                | What it covers                                                                                                                                            | Failure modes |
+| ----------------------------------------------------- | --------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| Onboard your Appwarden organization                   | lifecycle | Operations, testing & troubleshooting | Terms and trial gates, Discord or Slack setup, GitHub App, domain configuration repo, dashboard onboarding                                                | 7             |
+| Get started with Appwarden middleware                 | lifecycle | Operations, testing & troubleshooting | Install concurrently with onboarding, minimal config, first heartbeat, domain verification                                                                | 4             |
+| Wire Appwarden into Cloudflare adapters               | framework | Middleware integration                | Astro, React Router, TanStack Start, Next.js/OpenNext adapter wiring, appwarden-link, cloudflare:workers env access                                       | 13            |
+| Standalone Cloudflare middleware with GitHub workflow | framework | Middleware integration                | Standalone Worker, deploy-appwarden-middleware.yml template, build and deploy steps, required secrets                                                     | 10            |
+| Wire Appwarden into Vercel Routing Middleware         | framework | Middleware integration                | Vercel Routing Middleware, matcher/runtime, Upstash KV and Edge Config cache provider selection, Edge Config endpoint/reads, Deployment Protection bypass | 12            |
+| Manage Appwarden API token in dashboard               | core      | Security & policy configuration       | Scoped token creation (scopes/domains/expiry), create-first rotation, deletion, refusal codes (Settings > Security)                                       | 9             |
+| Configure nonce-based CSP on Cloudflare               | core      | Security & policy configuration       | Nonce CSP config in services.middleware options, automatic nonce injection, redeploy workflow                                                             | 7             |
+| Create and configure Appwarden lock page              | core      | Security & policy configuration       | Lock page route, UX, website.lockPageSlug validation                                                                                                      | 3             |
+| Quarantine, unlock, and test a domain                 | lifecycle | Operations, testing & troubleshooting | Lock/unlock commands and domain picker, dashboard Test control, incident simulation, heartbeat verification, permissions                                  | 7             |
+| Verify setup before production and debug issues       | lifecycle | Operations, testing & troubleshooting | Pre-launch checklist, domain verification, lock/test/incident checks, debug cleanup                                                                       | 7             |
 
 ## Failure Mode Inventory
 
-### Onboard your Appwarden organization (4 failure modes)
+### Onboard your Appwarden organization (7 failure modes)
 
-| #   | Mistake                                                                 | Priority | Source                      | Cross-skill? |
-| --- | ----------------------------------------------------------------------- | -------- | --------------------------- | ------------ |
-| 1   | Installing the GitHub App with access to all repositories               | HIGH     | organization-onboarding.mdx | —            |
-| 2   | Not configuring Discord command permissions for security staff          | HIGH     | organization-onboarding.mdx | —            |
-| 3   | Creating the domain configuration repository without using the template | MEDIUM   | organization-onboarding.mdx | —            |
-| 4   | Skipping the repository selection step in the Appwarden dashboard       | MEDIUM   | organization-onboarding.mdx | —            |
+| #   | Mistake                                                                     | Priority | Source                                          | Cross-skill? |
+| --- | --------------------------------------------------------------------------- | -------- | ----------------------------------------------- | ------------ |
+| 1   | Skipping the terms and trial gates and expecting an open dashboard          | CRITICAL | organization-onboarding.mdx                     | —            |
+| 2   | Installing the GitHub App directly from GitHub instead of through dashboard | HIGH     | organization-onboarding.mdx                     | —            |
+| 3   | Installing the GitHub App with access to all repositories                   | HIGH     | organization-onboarding.mdx                     | —            |
+| 4   | Not configuring Discord command permissions for security staff              | HIGH     | organization-onboarding.mdx                     | —            |
+| 5   | Running the Slack setup with Discord syntax                                 | HIGH     | organization-onboarding.mdx, slack-commands.mdx | —            |
+| 6   | Creating the domain configuration repository without using the template     | MEDIUM   | organization-onboarding.mdx                     | —            |
+| 7   | Skipping the repository selection step in the Appwarden dashboard           | MEDIUM   | organization-onboarding.mdx                     | —            |
 
 ### Get started with Appwarden middleware (4 failure modes)
 
@@ -42,96 +45,116 @@
 | --- | ----------------------------------------------------------------- | -------- | ------------------------------ | ------------ |
 | 1   | Forgetting to provide APPWARDEN_API_TOKEN as a secret             | CRITICAL | src/schemas/helpers.ts, README | —            |
 | 2   | Setting APPWARDEN_API_TOKEN as a Wrangler var instead of a secret | HIGH     | README                         | —            |
-| 3   | Passing appwardenApiHostname to getAppwardenConfiguration         | HIGH     | src/schemas/helpers.ts         | —            |
-| 4   | Leaving debug disabled during initial setup                       | MEDIUM   | src/schemas/use-appwarden.ts   | —            |
+| 3   | Leaving debug disabled during initial setup                       | MEDIUM   | src/schemas/use-appwarden.ts   | —            |
+| 4   | Hardcoding appwardenApiHostname instead of leaving it unset       | MEDIUM   | src/schemas/helpers.ts, README | —            |
 
-### Wire Appwarden into Cloudflare adapters (8 failure modes)
+### Wire Appwarden into Cloudflare adapters (13 failure modes)
 
 | #   | Mistake                                                                         | Priority | Source                                                                     | Cross-skill?                      |
 | --- | ------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------- | --------------------------------- |
 | 1   | Forgetting the appwarden-link prebuild step for framework adapters              | CRITICAL | cloudflare-middleware-integration.mdx                                      | —                                 |
 | 2   | Lifecycle scripts disabled in npm or pnpm                                       | HIGH     | npm/pnpm ignore-scripts behavior and cloudflare-middleware-integration.mdx | —                                 |
-| 3   | Committing .appwarden/linked/ to source control                                 | MEDIUM   | cloudflare-middleware-integration.mdx                                      | —                                 |
-| 4   | Using nonce-based CSP on the Next.js Cloudflare adapter                         | HIGH     | README, src/schemas/nextjs-cloudflare.ts                                   | configure-nonce-csp-on-cloudflare |
-| 5   | Placing Next.js middleware.ts at the project root when the app uses src/ layout | HIGH     | cloudflare-middleware-integration.mdx                                      | —                                 |
-| 6   | Using middleware.ts instead of proxy.ts for Next.js 16+                         | HIGH     | cloudflare-middleware-integration.mdx                                      | —                                 |
-| 7   | Forgetting the v8_middleware flag in React Router config                        | HIGH     | cloudflare-middleware-integration.mdx                                      | —                                 |
-| 8   | Serving the lock page without the configured CSP headers                        | MEDIUM   | examples/bug-reports-nextjs-cloudflare.md, examples/bug-reports-vercel.md  | —                                 |
+| 3   | Reading bindings from the framework context instead of cloudflare:workers       | HIGH     | src/adapters/, README                                                      | —                                 |
+| 4   | Omitting the React Router catch-all route                                       | HIGH     | cloudflare-middleware-integration.mdx                                      | —                                 |
+| 5   | Placing React Router middleware anywhere but the root route                     | HIGH     | cloudflare-middleware-integration.mdx                                      | —                                 |
+| 6   | Committing .appwarden/linked/ to source control                                 | MEDIUM   | cloudflare-middleware-integration.mdx                                      | —                                 |
+| 7   | Using nonce-based CSP on the Next.js Cloudflare adapter                         | HIGH     | README, src/schemas/nextjs-cloudflare.ts                                   | configure-nonce-csp-on-cloudflare |
+| 8   | Placing Next.js middleware.ts at the project root when the app uses src/ layout | HIGH     | Next.js middleware resolution                                              | —                                 |
+| 9   | Using middleware.ts instead of proxy.ts for Next.js 16+                         | HIGH     | cloudflare-middleware-integration.mdx                                      | —                                 |
+| 10  | Forgetting the v8_middleware flag in React Router config                        | HIGH     | cloudflare-middleware-integration.mdx                                      | —                                 |
+| 11  | Serving the lock page without the configured CSP headers                        | MEDIUM   | src/adapters/nextjs-cloudflare.ts, src/runners/appwarden-on-vercel.ts      | —                                 |
+| 12  | Using an invalid path pattern                                                   | HIGH     | src/utils/route-matching.ts                                                | —                                 |
+| 13  | Using multidomainConfig in a framework adapter                                  | MEDIUM   | src/schemas/use-appwarden.ts                                               | —                                 |
 
-### Standalone Cloudflare middleware with GitHub workflow (7 failure modes)
+### Standalone Cloudflare middleware with GitHub workflow (10 failure modes)
 
 | #   | Mistake                                                                                              | Priority | Source                                                                                                      | Cross-skill? |
 | --- | ---------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------- | ------------ |
-| 1   | Forgetting the build step before deploying                                                           | CRITICAL | TEMPLATE--deploy-appwarden.yml                                                                              | —            |
-| 2   | Setting CLOUDFLARE_ACCOUNT_ID as a secret instead of a repository variable                           | MEDIUM   | TEMPLATE--deploy-appwarden.yml                                                                              | —            |
-| 3   | Using the wrong packageManager in the deploy step                                                    | MEDIUM   | TEMPLATE--deploy-appwarden.yml                                                                              | —            |
-| 4   | Deploying from the wrong workingDirectory                                                            | CRITICAL | TEMPLATE--deploy-appwarden.yml                                                                              | —            |
-| 5   | Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID                                                | CRITICAL | TEMPLATE--deploy-appwarden.yml, cloudflare-middleware-integration.mdx                                       | —            |
-| 6   | Passing APPWARDEN_API_TOKEN to the build step but not uploading it to the Worker via wrangler-action | HIGH     | TEMPLATE--deploy-appwarden.yml                                                                              | —            |
-| 7   | Expecting CSP changes to apply without redeploying the workflow                                      | MEDIUM   | TEMPLATE--deploy-appwarden.yml, cloudflare-middleware-integration.mdx, managing-content-security-policy.mdx | —            |
+| 1   | Naming the workflow file something other than deploy-appwarden-middleware.yml                        | CRITICAL | cloudflare-middleware-integration.mdx                                                                       | —            |
+| 2   | Forgetting the build step before deploying                                                           | CRITICAL | TEMPLATE--deploy-appwarden.yml                                                                              | —            |
+| 3   | Setting CLOUDFLARE_ACCOUNT_ID as a secret instead of a repository variable                           | MEDIUM   | TEMPLATE--deploy-appwarden.yml                                                                              | —            |
+| 4   | Using the wrong packageManager in the deploy step                                                    | MEDIUM   | TEMPLATE--deploy-appwarden.yml                                                                              | —            |
+| 5   | Installing dependencies with lifecycle scripts enabled                                               | MEDIUM   | TEMPLATE--deploy-appwarden.yml                                                                              | —            |
+| 6   | Deploying from the wrong workingDirectory                                                            | CRITICAL | TEMPLATE--deploy-appwarden.yml                                                                              | —            |
+| 7   | Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID                                                | CRITICAL | TEMPLATE--deploy-appwarden.yml, cloudflare-middleware-integration.mdx                                       | —            |
+| 8   | Passing APPWARDEN_API_TOKEN to the build step but not uploading it to the Worker via wrangler-action | HIGH     | TEMPLATE--deploy-appwarden.yml                                                                              | —            |
+| 9   | Expecting CSP changes to apply without redeploying the workflow                                      | MEDIUM   | TEMPLATE--deploy-appwarden.yml, cloudflare-middleware-integration.mdx, managing-content-security-policy.mdx | —            |
+| 10  | Configuring no route at all (no website, api, or multidomainConfig)                                  | CRITICAL | src/schemas/use-appwarden.ts, src/schemas/middleware-options.ts                                             | —            |
 
-### Wire Appwarden into Vercel Edge Middleware (10 failure modes)
+### Wire Appwarden into Vercel Routing Middleware (12 failure modes)
 
-| #   | Mistake                                                                                                  | Priority | Source                                                             | Cross-skill?                      |
-| --- | -------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------ | --------------------------------- |
-| 1   | Using Edge Config without providing vercelApiToken                                                       | CRITICAL | src/schemas/vercel.ts, README, vercel-middleware-integration.mdx   | —                                 |
-| 2   | Using an unrecognized cacheUrl format or wrong env var name                                              | HIGH     | src/schemas/vercel.ts, vercel-middleware-integration.mdx           | —                                 |
-| 3   | Using Upstash KV but not assigning KV_URL correctly                                                      | MEDIUM   | vercel-middleware-integration.mdx                                  | —                                 |
-| 4   | Using Edge Config without a Vercel API token that can manage Edge Config                                 | HIGH     | vercel-middleware-integration.mdx                                  | —                                 |
-| 5   | Configuring Appwarden to read quarantine status through api.vercel.com instead of edge-config.vercel.com | HIGH     | https://vercel.com/docs/edge-config/using-edge-config              | —                                 |
-| 6   | Losing the Edge Config read access token and not creating a new one                                      | MEDIUM   | https://vercel.com/docs/edge-config/using-edge-config              | —                                 |
-| 7   | Including {{nonce}} in CSP directives for Vercel                                                         | HIGH     | src/schemas/vercel.ts, README, vercel-middleware-integration.mdx   | configure-nonce-csp-on-cloudflare |
-| 8   | Matching static assets and API routes in the middleware matcher                                          | MEDIUM   | vercel-middleware-integration.mdx                                  | —                                 |
-| 9   | Relying on the module-level memory cache for multi-tenant Vercel deployments                             | MEDIUM   | examples/bug-reports-vercel.md, src/runners/appwarden-on-vercel.ts | —                                 |
-| 10  | Enabling Vercel Deployment Protection without a bypass secret for automated verification                 | MEDIUM   | https://upstash.com/docs/workflow/troubleshooting/vercel           | —                                 |
+| #   | Mistake                                                                                                  | Priority | Source                                                           | Cross-skill?                      |
+| --- | -------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------- | --------------------------------- |
+| 1   | Using Edge Config without providing vercelApiToken                                                       | CRITICAL | src/schemas/vercel.ts, README, vercel-middleware-integration.mdx | —                                 |
+| 2   | Omitting website, api, and multidomainConfig so no route is protected                                    | CRITICAL | src/schemas/use-appwarden.ts, README                             | —                                 |
+| 3   | Using an unrecognized cacheUrl format or wrong env var name                                              | HIGH     | src/schemas/vercel.ts, vercel-middleware-integration.mdx         | —                                 |
+| 4   | Using Upstash KV but not assigning KV_URL correctly                                                      | MEDIUM   | vercel-middleware-integration.mdx                                | —                                 |
+| 5   | Using Edge Config without a Vercel API token that can manage Edge Config                                 | HIGH     | vercel-middleware-integration.mdx                                | —                                 |
+| 6   | Configuring Appwarden to read quarantine status through api.vercel.com instead of edge-config.vercel.com | HIGH     | https://vercel.com/docs/edge-config/using-edge-config            | —                                 |
+| 7   | Losing the Edge Config read access token and not creating a new one                                      | MEDIUM   | https://vercel.com/docs/edge-config/using-edge-config            | —                                 |
+| 8   | Including {{nonce}} in CSP directives for Vercel                                                         | HIGH     | src/schemas/vercel.ts, README, vercel-middleware-integration.mdx | configure-nonce-csp-on-cloudflare |
+| 9   | Matching static assets and API routes in the middleware matcher                                          | MEDIUM   | vercel-middleware-integration.mdx                                | —                                 |
+| 10  | Relying on the module-level memory cache for multi-tenant Vercel deployments                             | MEDIUM   | src/runners/appwarden-on-vercel.ts                               | —                                 |
+| 11  | Enabling Vercel Deployment Protection without a bypass secret for automated verification                 | MEDIUM   | https://upstash.com/docs/workflow/troubleshooting/vercel         | —                                 |
+| 12  | Providing an invalid bypassPaths or api.basePaths pattern                                                | MEDIUM   | src/schemas/middleware-options.ts, src/utils/route-matching.ts   | —                                 |
 
-### Manage Appwarden API token in dashboard (4 failure modes)
+### Manage Appwarden API token in dashboard (9 failure modes)
 
-| #   | Mistake                                                     | Priority | Source                                  | Cross-skill? |
-| --- | ----------------------------------------------------------- | -------- | --------------------------------------- | ------------ |
-| 1   | Creating the API token from the wrong URL or Discord        | HIGH     | intent-log.md, api-token-management.mdx | —            |
-| 2   | Storing the API token in plaintext in repo or Wrangler vars | CRITICAL | README, api-token-management.mdx        | —            |
-| 3   | Not copying the token before closing the creation modal     | HIGH     | api-token-management.mdx                | —            |
-| 4   | Trying to create a second token while one is already active | MEDIUM   | api-token-management.mdx                | —            |
+| #   | Mistake                                                         | Priority | Source                                  | Cross-skill? |
+| --- | --------------------------------------------------------------- | -------- | --------------------------------------- | ------------ |
+| 1   | Deleting the old token before the replacement is deployed       | HIGH     | api-token-management.mdx                | —            |
+| 2   | Storing the API token in plaintext in repo or Wrangler vars     | CRITICAL | README, api-token-management.mdx        | —            |
+| 3   | Creating the API token from the wrong URL or Discord            | HIGH     | api-token-management.mdx                | —            |
+| 4   | Not copying the token before closing the creation modal         | HIGH     | api-token-management.mdx                | —            |
+| 5   | Assuming a token can be re-scoped after creation                | MEDIUM   | api-token-management.mdx                | —            |
+| 6   | Reading TOKEN_EXPIRED as a token to check rather than to rotate | HIGH     | api-token-management.mdx, shared/effect | —            |
+| 7   | Reading a scope or domain refusal as "wait a few minutes"       | HIGH     | api-token-management.mdx, shared/effect | —            |
+| 8   | Treating SUBSCRIPTION_REQUIRED as a token problem               | HIGH     | api-token-management.mdx, shared/effect | —            |
+| 9   | Expecting the build to continue after a refusal                 | MEDIUM   | README, scripts/appwarden-link.cjs      | —            |
 
-### Configure nonce-based CSP on Cloudflare (6 failure modes)
+### Configure nonce-based CSP on Cloudflare (7 failure modes)
 
-| #   | Mistake                                                                       | Priority | Source                                                                      | Cross-skill?                                                                        |
-| --- | ----------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| 1   | Using {{nonce}} on a platform that does not support HTML rewriting            | CRITICAL | README, src/schemas/vercel.ts                                               | wire-appwarden-into-vercel-edge-middleware, wire-appwarden-into-cloudflare-adapters |
-| 2   | Trying to configure nonce-based CSP on Vercel                                 | CRITICAL | managing-content-security-policy.mdx, README                                | wire-appwarden-into-vercel-edge-middleware                                          |
-| 3   | Starting CSP in enforced mode before validating directives                    | MEDIUM   | README, managing-content-security-policy.mdx                                | —                                                                                   |
-| 4   | Passing CSP_DIRECTIVES as a malformed JSON string                             | MEDIUM   | src/schemas/use-content-security-policy.ts                                  | —                                                                                   |
-| 5   | Editing CSP only in middleware code without updating the domain configuration | MEDIUM   | managing-content-security-policy.mdx, cloudflare-middleware-integration.mdx | —                                                                                   |
-| 6   | Not redeploying the universal middleware after merging CSP changes            | MEDIUM   | managing-content-security-policy.mdx, cloudflare-middleware-integration.mdx | —                                                                                   |
+| #   | Mistake                                                                       | Priority | Source                                                                               | Cross-skill?                                                                        |
+| --- | ----------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| 1   | Putting csp-mode at the root of the domain configuration file                 | CRITICAL | managing-content-security-policy.mdx, domain-configuration-management.mdx            | —                                                                                   |
+| 2   | Hand-writing nonce attributes in the app markup                               | CRITICAL | src/middlewares/use-content-security-policy.ts, managing-content-security-policy.mdx | —                                                                                   |
+| 3   | Using {{nonce}} on a platform that does not support HTML rewriting            | CRITICAL | README, src/schemas/vercel.ts                                                        | wire-appwarden-into-vercel-edge-middleware, wire-appwarden-into-cloudflare-adapters |
+| 4   | Starting CSP in enforced mode before validating directives                    | MEDIUM   | README, managing-content-security-policy.mdx                                         | —                                                                                   |
+| 5   | Passing CSP_DIRECTIVES as a malformed JSON string                             | MEDIUM   | src/schemas/use-content-security-policy.ts                                           | —                                                                                   |
+| 6   | Editing CSP only in middleware code without updating the domain configuration | MEDIUM   | managing-content-security-policy.mdx, cloudflare-middleware-integration.mdx          | —                                                                                   |
+| 7   | Not redeploying the universal middleware after merging CSP changes            | MEDIUM   | managing-content-security-policy.mdx, cloudflare-middleware-integration.mdx          | —                                                                                   |
 
 ### Create and configure Appwarden lock page (3 failure modes)
 
-| #   | Mistake                                                             | Priority | Source                 | Cross-skill? |
-| --- | ------------------------------------------------------------------- | -------- | ---------------------- | ------------ |
-| 1   | Configuring a website.lockPageSlug that does not exist as a route   | HIGH     | README                 | —            |
-| 2   | Using incident-specific or alarming messaging on the lock page      | MEDIUM   | intent-log.md          | —            |
-| 3   | Providing an absolute URL or protocol-relative website.lockPageSlug | MEDIUM   | src/schemas/helpers.ts | —            |
+| #   | Mistake                                                             | Priority | Source                             | Cross-skill? |
+| --- | ------------------------------------------------------------------- | -------- | ---------------------------------- | ------------ |
+| 1   | Configuring a website.lockPageSlug that does not exist as a route   | HIGH     | README, quarantine-your-domain.mdx | —            |
+| 2   | Using incident-specific or alarming messaging on the lock page      | MEDIUM   | quarantine-your-domain.mdx         | —            |
+| 3   | Providing an absolute URL or protocol-relative website.lockPageSlug | MEDIUM   | src/schemas/helpers.ts             | —            |
 
-### Quarantine, unlock, and test a domain (5 failure modes)
+### Quarantine, unlock, and test a domain (7 failure modes)
 
-| #   | Mistake                                                                        | Priority | Source                                                                   | Cross-skill? |
-| --- | ------------------------------------------------------------------------------ | -------- | ------------------------------------------------------------------------ | ------------ |
-| 1   | Testing quarantine only in the browser without checking the heartbeat endpoint | MEDIUM   | src/constants.ts                                                         | —            |
-| 2   | Forgetting to unlock after a staging test                                      | HIGH     | README                                                                   | —            |
-| 3   | Running quarantine commands without the required dashboard permissions         | HIGH     | roles-and-permissions.mdx                                                | —            |
-| 4   | Using /quarantine test but not checking /\_appwarden/test                      | MEDIUM   | vercel-middleware-integration.mdx, cloudflare-middleware-integration.mdx | —            |
-| 5   | Not knowing the dashboard URL for lock/unlock when Discord is unavailable      | MEDIUM   | user-provided dashboard path                                             | —            |
+| #   | Mistake                                                               | Priority | Source                                                | Cross-skill? |
+| --- | --------------------------------------------------------------------- | -------- | ----------------------------------------------------- | ------------ |
+| 1   | Running /quarantine test                                              | CRITICAL | discord-commands.mdx, slack-commands.mdx              | —            |
+| 2   | Passing a domain argument to the Discord command                      | CRITICAL | discord-commands.mdx, quarantine-your-domain.mdx      | —            |
+| 3   | Running /incident test                                                | CRITICAL | discord-commands.mdx, verify-setup.mdx                | —            |
+| 4   | Forgetting to unlock after a staging test                             | HIGH     | quarantine-your-domain.mdx                            | —            |
+| 5   | Using a permission level that does not exist                          | HIGH     | roles-and-permissions.mdx                             | —            |
+| 6   | Testing quarantine only in the browser without checking the heartbeat | MEDIUM   | src/constants.ts, verify-setup.mdx                    | —            |
+| 7   | Locking a domain that is not verified yet                             | MEDIUM   | quarantine-your-domain.mdx, verifying-your-domain.mdx | —            |
 
-### Verify setup before production and debug issues (5 failure modes)
+### Verify setup before production and debug issues (7 failure modes)
 
 | #   | Mistake                                                           | Priority | Source                                                                   | Cross-skill? |
 | --- | ----------------------------------------------------------------- | -------- | ------------------------------------------------------------------------ | ------------ |
-| 1   | Switching debug to false before confirming the heartbeat is clean | MEDIUM   | README                                                                   | —            |
-| 2   | Not inspecting build and deploy logs for appwarden-link errors    | MEDIUM   | README, cloudflare-middleware-integration.mdx                            | —            |
-| 3   | Not checking the correct platform logs for middleware errors      | MEDIUM   | cloudflare-middleware-integration.mdx, vercel-middleware-integration.mdx | —            |
-| 4   | Assuming non-HTML requests are quarantined like HTML requests     | MEDIUM   | src/runners/appwarden-on-vercel.ts, src/adapters/nextjs-cloudflare.ts    | —            |
-| 5   | Assuming the domain is verified without checking the dashboard    | MEDIUM   | verify-setup.mdx                                                         | —            |
+| 1   | Expecting /quarantine test to exist                               | CRITICAL | verify-setup.mdx, discord-commands.mdx                                   | —            |
+| 2   | Expecting /incident test to exist                                 | CRITICAL | verify-setup.mdx, discord-commands.mdx                                   | —            |
+| 3   | Switching debug to false before confirming the heartbeat is clean | MEDIUM   | README                                                                   | —            |
+| 4   | Not inspecting build and deploy logs for appwarden-link errors    | MEDIUM   | README, cloudflare-middleware-integration.mdx                            | —            |
+| 5   | Not checking the correct platform logs for middleware errors      | MEDIUM   | cloudflare-middleware-integration.mdx, vercel-middleware-integration.mdx | —            |
+| 6   | Assuming the domain is verified without checking the dashboard    | MEDIUM   | verify-setup.mdx                                                         | —            |
+| 7   | Assuming non-HTML requests are covered without configuring them   | MEDIUM   | src/schemas/middleware-options.ts, domain-configuration-management.mdx   | —            |
 
 ## Tensions
 
@@ -205,8 +228,8 @@ Flat layout under `skills/`:
 
 ## Composition Opportunities
 
-| Library                | Integration points                           | Composition skill needed?                            |
-| ---------------------- | -------------------------------------------- | ---------------------------------------------------- |
-| Cloudflare adapters    | Astro, Next.js, React Router, TanStack Start | no — covered by framework skills above               |
-| Vercel Edge Middleware | Cache providers (edge-config, Upstash Redis) | maybe — could become a separate cache-provider skill |
-| Appwarden core config  | Organization/domain configuration repos      | no — managed by `appwarden` CLI and config repos     |
+| Library                   | Integration points                           | Composition skill needed?                            |
+| ------------------------- | -------------------------------------------- | ---------------------------------------------------- |
+| Cloudflare adapters       | Astro, Next.js, React Router, TanStack Start | no — covered by framework skills above               |
+| Vercel Routing Middleware | Cache providers (edge-config, Upstash Redis) | maybe — could become a separate cache-provider skill |
+| Appwarden core config     | Organization/domain configuration repos      | no — managed by `appwarden` CLI and config repos     |
