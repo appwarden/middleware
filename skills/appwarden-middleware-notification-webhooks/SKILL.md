@@ -71,8 +71,13 @@ import { createHmac, timingSafeEqual } from "node:crypto"
 
 const verify = (rawBody: string, header: string, secret: string) => {
   const parts = Object.fromEntries(
-    header.split(",").map((part) => part.split("=") as [string, string]),
+    header.split(",").map((part) => part.trim().split("=") as [string, string]),
   )
+
+  // Step 3: reject a timestamp outside the tolerance window, or a missing one.
+  // Without this check an old, valid signature is a delivery that can be replayed forever.
+  const age = Math.abs(Date.now() / 1000 - Number(parts.t))
+  if (!Number.isFinite(age) || age > 300) return false
 
   // Every slot the request carries is a candidate: `k0` is present only during a routine
   // rotation's grace window, and during that window either key is a valid signature.
