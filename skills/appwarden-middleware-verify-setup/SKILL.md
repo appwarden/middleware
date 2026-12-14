@@ -75,7 +75,7 @@ Open the **Incidents** page in the dashboard, choose the test domain `https://te
 
 ### Review the monitors behind the checks
 
-Appwarden deploys one monitor per hostname in the domain configuration: a Cloudflare Worker that reports changes to that hostname's DNS records and website responses. The **Monitors** page at `https://use.appwarden.io/?to=/monitors` shows one card per deployment, and it is the only place a deployment that never completed becomes visible, because a hostname with no successful deploy is not monitored and no incident can be raised against it.
+Appwarden deploys one monitor per hostname in the domain configuration: a Cloudflare Worker that reports changes to that hostname's DNS records and website responses. The **Monitors** page at `https://use.appwarden.io/?to=/monitors` shows one card per deployment, and it is where a deployment that never completed becomes visible: a hostname with no successful deploy is not monitored, so no incident can be raised against it.
 
 Each card shows the hostname, the deployed version, a link to the domain configuration file at the commit that last deployed it, the active incidents, and a **Last attempt** timestamp that appears only on failures.
 

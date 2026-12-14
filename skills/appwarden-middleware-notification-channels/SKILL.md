@@ -21,7 +21,7 @@ There are two kinds of channel and an organization can run **two in any mix**:
 - A **webhook channel** posts a signed JSON request to an HTTPS endpoint you own.
 - An **email channel** mails members of your organization.
 
-Everything about them lives at **Settings > Notifications** (`https://use.appwarden.io?to=/settings/notifications`), in three tabs: **Channels**, **Deliveries**, and **Security**.
+Everything about them lives at **Settings > Notifications** (`https://use.appwarden.io/?to=/settings/notifications`), in three tabs: **Channels**, **Deliveries**, and **Security**.
 
 ## Setup
 
@@ -114,7 +114,7 @@ That is the whole list. **No events selected** is a valid state — the channel 
 
 ### Send a test, then edit, disable or delete
 
-Every channel has **Send test** on its row. A test is a directed delivery to that one channel: it is not an event, no subscription includes it, and it does not appear in the event list. On a webhook channel it is signed exactly like a real delivery, so it proves the receiver's signature check before a real incident is the first thing the endpoint sees.
+Every channel has **Send test** on its row; the channel must be enabled for it to run. A test is a directed delivery to that one channel: it is not an event, no subscription includes it, and it does not appear in the event list. On a webhook channel it is signed exactly like a real delivery, so it proves the receiver's signature check before a real incident is the first thing the endpoint sees.
 
 - Changing a destination or recipient set **cancels the deliveries still pending against the old one**; they are shown as cancelled rather than silently retried to the new place.
 - Disabling stops deliveries without deleting anything, and re-enabling resumes them.

@@ -58,8 +58,12 @@ Detected on July 30, 2024 9:05 PM UTC
     Object {
       "name": "appwarden.party",
       "type": "TXT",
--     "content": "v=spf1 include:_spf.google.com ~all",
-+     "content": "include:_spf.google.com ~all",
+      "content": Array [
+        Object {
+-         "content": "v=spf1 include:_spf.google.com ~all",
++         "content": "include:_spf.google.com ~all",
+        },
+      ],
     },
   ]
 ```
