@@ -1,0 +1,17 @@
+hostname: appwarden.work
+version: 1
+dns:
+  options:
+    provider: Cloudflare
+  monitors:
+    - name: test.appwarden.work
+      type: A
+      content: 192.168.1.0/24
+      validator: cidr-block
+services:
+  monitors:
+    - url: test.appwarden.work
+      status: 200
+      headers:
+        - name: X-Appwarden
+          value: "true"
