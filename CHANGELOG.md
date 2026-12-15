@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.18.1](https://github.com/appwarden/middleware/compare/%40appwarden%2Fmiddleware%403.18.0...%40appwarden%2Fmiddleware%403.18.1) (2026-12-15)
+
+### Bug Fixes
+
+* **middleware:** revert "align the schema's messages with its fields" ([84114ef](https://github.com/appwarden/middleware/commit/84114ef97eb51474a568bddc32a3ef101b7a5635))
+* **middleware:** revert "keep the new exports entry un-prefixed" ([d4ea0e5](https://github.com/appwarden/middleware/commit/d4ea0e5d9314b102f777099a33d1257d0b6d72d7))
+* **middleware:** revert "publish the domain-configuration schema as a subpath" ([c4cdde9](https://github.com/appwarden/middleware/commit/c4cdde91866a342b0966942d5e52f3becd17c9ce))
+* **middleware:** revert "tighten link, subdomain and link-cap validation" ([d4f11d0](https://github.com/appwarden/middleware/commit/d4f11d09fa8d36b981150201097d9b0004ef6ba0))
+
 # [3.18.0](https://github.com/appwarden/middleware/compare/@appwarden/middleware@3.17.16...@appwarden/middleware@3.18.0) (2026-12-14)
 
 
