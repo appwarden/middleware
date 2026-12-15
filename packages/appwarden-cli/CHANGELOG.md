@@ -1,5 +1,12 @@
 # appwarden
 
+All notable changes to this project will be documented in this file. See
+[Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+> `1.10.0` is the last version published from `appwarden-core`. Releases `1.7.0`–`1.10.0` were
+> published from there and their entries were never carried over, so this file's newest entry is
+> `1.6.0`. `semantic-release` prepends an entry here on every release, starting above it.
+
 ## 1.6.0
 
 ### Minor Changes

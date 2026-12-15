@@ -1,6 +1,6 @@
 {
   "name": "appwarden",
-  "version": "1.2.0",
+  "version": "1.10.0",
   "type": "module",
   "repository": {
     "type": "git",
@@ -33,7 +33,7 @@
     "build": "pnpm build:tsup && pnpm build:generate-json-schema",
     "build:tsup": "tsup",
     "build:generate-json-schema": "tsx ../../scripts/generate-json-schema.ts > build/domain-configuration-file.json",
-    "appwarden": "node ./build/index.mjs",
+    "appwarden": "node ./build/index.js",
     "check:types": "tsc --noEmit",
     "test:unit": "vitest run --config vitest.config.unit.ts"
   },
@@ -50,6 +50,7 @@
     "@amanda-mitchell/semantic-release-npm-multiple": "^3.17.0",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/exec": "^7.1.0",
+    "@semantic-release/github": "^12.0.11",
     "@types/node": "^26.6.6",
     "semantic-release": "^26.0.1",
     "tsup": "^9.0.0",

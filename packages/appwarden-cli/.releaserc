@@ -2,8 +2,7 @@
   "branches": ["main"],
   "debug": true,
   "tagFormat": "appwarden@${version}",
-  "plugins":
-    [
+  "plugins": [
       [
         "@semantic-release/commit-analyzer",
         {
@@ -28,7 +27,12 @@
       [
         "@semantic-release/changelog",
         {
-          "changelogTitle": "# Changelog\n\nAll notable changes to this project will be documented in this file. See\n[Conventional Commits](https://conventionalcommits.org) for commit guidelines.",
+          # This has to be the file's own first lines, character for character:
+          # `@semantic-release/changelog` only strips the title when the file *starts* with it, and
+          # otherwise prepends the new release above the whole old file — which here would have
+          # left two top-level headings (`# Changelog` above `# appwarden`) and dropped the
+          # banner. `scripts/check-release-configs.mjs` asserts the match.
+          "changelogTitle": "# appwarden\n\nAll notable changes to this project will be documented in this file. See\n[Conventional Commits](https://conventionalcommits.org) for commit guidelines.",
         },
       ],
       [
@@ -38,6 +42,12 @@
             { "public": { "npmPublish": true, "provenance": true } },
         },
       ],
+      # The release this creates is what creates the `appwarden@<version>` tag: semantic-release
+      # core does not tag on its own, and the tag is both what `--version` history is read from
+      # and what keeps this package's releases separate from `@appwarden/middleware`'s. Without
+      # it the second release would recompute the same version from the same stale tag and npm
+      # would reject the republish. It runs after npm so a failed publish leaves nothing tagged.
+      "@semantic-release/github",
       [
         "@semantic-release/exec",
         {
