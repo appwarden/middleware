@@ -1,0 +1,26 @@
+hostname: appwarden.work
+version: 1
+services:
+  middleware:
+    - url: test.appwarden.work
+      options:
+        bypass-paths:
+          - /health
+        website:
+          lock-page-slug: /something
+          csp-mode: "enforced"
+          csp-directives:
+            script-src:
+              - "self"
+              - "unsafe-inline"
+              - "unsafe-eval"
+              - https://cdn.jsdelivr.net
+        api:
+          base-paths:
+            - /api
+          response:
+            status: 503
+            body: '{"error":"Service unavailable"}'
+            headers:
+              - name: content-type
+                value: application/json
