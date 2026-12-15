@@ -1,6 +1,10 @@
 /**
  * This script creates a PR with version changes after a successful semantic-release
  * It's designed to work with protected branches by creating a PR instead of pushing directly
+ *
+ * Usage: node scripts/create-version-pr.cjs <version> [package-dir]
+ * `package-dir` is relative to the repository root and defaults to it, so the same
+ * script serves both the middleware and `packages/appwarden-cli`.
  */
 
 const { execSync } = require("child_process")
@@ -9,6 +13,8 @@ const path = require("path")
 
 // Get the new version from command line arguments
 const newVersion = process.argv[2]
+const repoRoot = path.join(__dirname, "..")
+const packageRoot = path.resolve(repoRoot, process.argv[3] || ".")
 
 if (!newVersion) {
   console.error("Error: No version provided")
@@ -38,9 +44,16 @@ function exec(command) {
 // Main function
 async function createVersionPR() {
   try {
+    const packageJsonPath = path.join(packageRoot, "package.json")
+    const packageName = JSON.parse(
+      fs.readFileSync(packageJsonPath, "utf8"),
+    ).name
+
     // Create a unique branch name for the version update
-    const branchName = `version-update-${newVersion}-${Date.now()}`
-    console.log(`Creating branch: ${branchName} for version ${newVersion}`)
+    const branchName = `version-update-${packageName.replace(/[@/]/g, "-")}-${newVersion}-${Date.now()}`
+    console.log(
+      `Creating branch: ${branchName} for ${packageName}@${newVersion}`,
+    )
 
     // Configure git
     exec(
@@ -52,7 +65,6 @@ async function createVersionPR() {
     exec(`git checkout -b ${branchName}`)
 
     // Update package.json with the new version
-    const packageJsonPath = path.join(__dirname, "../package.json")
     const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"))
     packageJson.version = newVersion
     fs.writeFileSync(
@@ -61,7 +73,7 @@ async function createVersionPR() {
     )
 
     // Check if CHANGELOG.md exists and was updated by semantic-release
-    const changelogPath = path.join(__dirname, "../CHANGELOG.md")
+    const changelogPath = path.join(packageRoot, "CHANGELOG.md")
     let changelogUpdated = false
 
     if (fs.existsSync(changelogPath)) {
@@ -84,21 +96,21 @@ async function createVersionPR() {
 
     // Commit the changes
     exec(
-      `git commit --no-verify -m "chore(release): update version to ${newVersion} [skip ci]"`,
+      `git commit --no-verify -m "chore(release): update ${packageName} to ${newVersion} [skip ci]"`,
     )
 
     // Push the branch
     exec(`git push origin ${branchName}`)
 
     // Create the PR
-    const prTitle = `chore(release): update version to ${newVersion}`
-    const prBody = `This PR updates the package version to ${newVersion} after a successful release.\n\nThis PR was automatically created by the semantic-release process.`
+    const prTitle = `chore(release): update ${packageName} to ${newVersion}`
+    const prBody = `This PR updates ${packageName} to ${newVersion} after a successful release.\n\nThis PR was automatically created by the semantic-release process.`
 
     exec(
       `gh pr create --base main --head ${branchName} --title "${prTitle}" --body "${prBody}"`,
     )
 
-    console.log(`Successfully created PR for version ${newVersion}`)
+    console.log(`Successfully created PR for ${packageName}@${newVersion}`)
   } catch (error) {
     console.error("Error creating version PR:", error)
     process.exit(1)

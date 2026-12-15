@@ -9,12 +9,25 @@
         {
           "releaseRules":
             [
-              { "type": "feat", "release": "minor" },
-              { "type": "fix", "release": "patch" },
-              { "type": "perf", "release": "patch" },
-              { "type": "patch", "release": "patch" },
-              { "type": "minor", "release": "minor" },
-              { "type": "major", "release": "major" },
+              { "scope": "appwarden-cli", "release": false },
+              { "type": "feat", "release": "minor", "scope": "!appwarden-cli" },
+              { "type": "fix", "release": "patch", "scope": "!appwarden-cli" },
+              { "type": "perf", "release": "patch", "scope": "!appwarden-cli" },
+              {
+                "type": "patch",
+                "release": "patch",
+                "scope": "!appwarden-cli",
+              },
+              {
+                "type": "minor",
+                "release": "minor",
+                "scope": "!appwarden-cli",
+              },
+              {
+                "type": "major",
+                "release": "major",
+                "scope": "!appwarden-cli",
+              },
             ],
         },
       ],
