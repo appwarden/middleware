@@ -21,9 +21,10 @@ permissions:
 
 # A push to `main` is not necessarily about the CLI: this repository also releases
 # `@appwarden/middleware` from the same branch. GitHub cannot filter `on.push` by commit message,
-# so this job reads the pushed commit and the release below is skipped unless the commit namespaces
-# itself to the CLI. Both `.releaserc` files also ignore the other package's scope, which is what
-# stops a `(appwarden-cli)` commit bumping the middleware and a `(middleware)` commit bumping the CLI.
+# so this job reads the pushed commits and the release below is skipped unless one of them
+# namespaces itself to the CLI. Both `.releaserc` files also ignore the other package's scope,
+# which is what stops a `(appwarden-cli)` commit bumping the middleware and a `(middleware)`
+# commit bumping the CLI.
 jobs:
   namespace-check:
     name: Check the commit namespace 🏷️
@@ -31,23 +32,26 @@ jobs:
     outputs:
       should_release: ${{ steps.check.outputs.should_release }}
     steps:
-      - name: Check the commit message
+      - name: Check the commit messages
         id: check
-        env:
-          # The whole message, not just the subject: a pull request merged with a merge commit
-          # carries its title in the merge commit's body, and that title is the message we gate on.
-          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
+          # Every commit in the push, not just the head one: a batch push whose CLI commit is
+          # not the last would otherwise never release. `head_commit` is read as well because a
+          # pull request merged with a merge commit carries its title in the merge commit's
+          # body, and that title is the message that namespaces the commit. `grep` matches per
+          # line, so the `^` anchor finds a subject anywhere in a multi-line message.
+          messages="$(jq -r '[.commits[]?.message, .head_commit.message] | map(select(. != null)) | .[]' "$GITHUB_EVENT_PATH")"
+
           # The types are the ones this repository's commitlint accepts and
           # `packages/appwarden-cli/.releaserc` maps to a version bump, and `appwarden-cli` is the
           # scope that namespaces the commit to the CLI, e.g. `fix(appwarden-cli): ...`. A
           # breaking-change `!` before the colon is accepted too — the commit is about the CLI —
           # though only the `major` type produces a major bump.
-          if printf '%s\n' "$COMMIT_MESSAGE" | grep -qE '^(fix|feat|perf|patch|minor|major)\(appwarden-cli\)!?:'; then
+          if printf '%s\n' "$messages" | grep -qE '^(fix|feat|perf|patch|minor|major)\(appwarden-cli\)!?:'; then
             echo "should_release=true" >> "$GITHUB_OUTPUT"
           else
             echo "should_release=false" >> "$GITHUB_OUTPUT"
-            echo "No <type>(appwarden-cli): subject in the pushed commit; skipping the CLI release."
+            echo "No <type>(appwarden-cli): subject in the pushed commits; skipping the CLI release."
           fi
 
   release:
@@ -86,6 +90,9 @@ jobs:
 
       - name: Run the CLI's checks
         run: |
+          # The release configs are hand-edited and only read inside `semantic-release`, so a
+          # mistake in them would otherwise surface after a version was computed.
+          pnpm check:release-config
           pnpm --filter appwarden check:types
           pnpm --filter appwarden test:unit
           pnpm --filter appwarden exec vitest run --config vitest.config.integration.ts
