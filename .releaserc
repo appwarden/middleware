@@ -86,7 +86,7 @@
       [
         "@semantic-release/exec",
         {
-          "successCmd": "node scripts/create-version-pr.cjs ${nextRelease.version}",
+          "successCmd": "node scripts/push-release-state.cjs ${nextRelease.version}",
         },
       ],
     ],
