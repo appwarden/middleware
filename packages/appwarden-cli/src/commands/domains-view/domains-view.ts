@@ -44,7 +44,13 @@ export const printTree = (views: DomainView[]) => {
 }
 
 export const domainsViewCommand = {
-  command: "domains view [hostname]",
+  command: "view [hostname]",
+  // Nested under `domains` so the usage line reads `appwarden domains view [hostname]` rather than
+  // `appwarden domains <view> [hostname]`.
+  parent: {
+    command: "domains",
+    description: "Inspect the domain configuration files in .appwarden/domains",
+  },
   description: "View domain configuration files in .appwarden/domains",
   options: ["--json", "Output the result as JSON"],
   action: async (args: { hostname?: string; json?: boolean }) => {
@@ -57,8 +63,12 @@ export const domainsViewCommand = {
     }
 
     if (views.length === 0) {
+      // Naming the hostname matters: without it, a typo in `domains view exmaple.com` and a
+      // repository with no configuration at all produced the same message.
       console.log(
-        "[@appwarden] No domain configurations found in .appwarden/domains",
+        args.hostname
+          ? `[@appwarden] No configuration found for ${args.hostname} in .appwarden/domains`
+          : "[@appwarden] No domain configurations found in .appwarden/domains",
       )
       return
     }
@@ -67,7 +77,7 @@ export const domainsViewCommand = {
 
     console.log("")
     console.log(
-      `[@appwarden] This a summary of your domain configuration files in this repository. To view your deployed configuration, visit the Appwarden [dashboard](https://use.appwarden.io)`,
+      `[@appwarden] This is a summary of your domain configuration files in this repository. To view your deployed configuration, visit the Appwarden [dashboard](https://use.appwarden.io)`,
     )
     console.log(
       `[@appwarden] Run the following command to sync your domain configurations with detected records:\n\n${buildInitCommand(views)}\n`,

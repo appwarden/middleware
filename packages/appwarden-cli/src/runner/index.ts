@@ -8,10 +8,25 @@ type CommandDefinition = {
   description: string
   options: string[]
   action: (args: Record<string, unknown>) => Promise<void> | void
+  /**
+   * Registers `command` as a subcommand of this one, so `appwarden domains view` reads as a nested
+   * command rather than a `domains` command taking a literal `view` argument. A multi-word
+   * `command` string does not nest: commander takes the first word as the name and the rest as
+   * arguments, which is what put `<view>` in the usage line.
+   */
+  parent?: { command: string; description: string }
 }
 
+const getParentCommand = (
+  program: Command,
+  parent: NonNullable<CommandDefinition["parent"]>,
+) =>
+  program.commands.find((existing) => existing.name() === parent.command) ??
+  program.command(parent.command).description(parent.description)
+
 const registerCommand = (program: Command, cmd: CommandDefinition) => {
-  const commandInstance = program
+  const parent = cmd.parent ? getParentCommand(program, cmd.parent) : program
+  const commandInstance = parent
     .command(cmd.command)
     .description(cmd.description)
 
@@ -20,10 +35,9 @@ const registerCommand = (program: Command, cmd: CommandDefinition) => {
     commandInstance.option(cmd.options[i], cmd.options[i + 1])
   }
 
-  // commander calls an action as `(…positionalArgs, options, command)`. Every command
-  // here reads one bag of values, and `"domains view [hostname]"` registers a literal
-  // `view` argument before the optional hostname — so passing the action straight
-  // through handed it `"view"` and dropped both the hostname and `--json`.
+  // commander calls an action as `(…positionalArgs, options, command)`. Every command here reads
+  // one bag of values, so the positional arguments are spread by name and the options bag — which
+  // commander always passes second-to-last — is merged over them.
   commandInstance.action((...call: unknown[]) => {
     const options = call[call.length - 2] as Record<string, unknown>
     const positional: Record<string, unknown> = {}

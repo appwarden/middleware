@@ -183,4 +183,32 @@ services:
 
     expect(mockConsoleLog).toHaveBeenCalledWith("[]")
   })
+
+  it("should name the hostname when the filter matches nothing", async () => {
+    await domainsViewCommand.action({ hostname: "other.com" })
+
+    expect(mockConsoleLog).toHaveBeenCalledWith(
+      "[@appwarden] No configuration found for other.com in .appwarden/domains",
+    )
+  })
+
+  it("should keep the repository-wide message when no hostname was given", async () => {
+    mockReaddirSync.mockReturnValue([])
+
+    await domainsViewCommand.action({})
+
+    expect(mockConsoleLog).toHaveBeenCalledWith(
+      "[@appwarden] No domain configurations found in .appwarden/domains",
+    )
+  })
+
+  it("should describe the tree as a summary in complete sentences", async () => {
+    await domainsViewCommand.action({})
+
+    expect(mockConsoleLog).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "This is a summary of your domain configuration files",
+      ),
+    )
+  })
 })
