@@ -1,0 +1,63 @@
+{
+  "name": "appwarden",
+  "version": "1.2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/appwarden/middleware.git"
+  },
+  "private": false,
+  "description": "CLI tool to manage Appwarden monitors and deployments",
+  "keywords": [
+    "appwarden",
+    "cli",
+    "monitoring",
+    "web3"
+  ],
+  "license": "MIT",
+  "author": "Appwarden",
+  "bin": {
+    "appwarden": "build/index.js"
+  },
+  "files": [
+    "build/index.js",
+    "build/domain-configuration-file.json"
+  ],
+  "sideEffects": false,
+  "main": "./build/index.js",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "release": "NODE_ENV=production pnpm build && semantic-release",
+    "build": "pnpm build:tsup && pnpm build:generate-json-schema",
+    "build:tsup": "tsup",
+    "build:generate-json-schema": "tsx ../../scripts/generate-json-schema.ts > build/domain-configuration-file.json",
+    "appwarden": "node ./build/index.mjs",
+    "check:types": "tsc --noEmit",
+    "test:unit": "vitest run --config vitest.config.unit.ts"
+  },
+  "dependencies": {
+    "@layered/dns-records": "^2.3.0",
+    "commander": "^12.1.0",
+    "dotenv": "^17.4.2",
+    "ipaddr.js": "^2.5.0",
+    "parse-domain": "^8.4.1",
+    "undici": "^8.14.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@amanda-mitchell/semantic-release-npm-multiple": "^3.17.0",
+    "@semantic-release/changelog": "^7.0.0",
+    "@semantic-release/exec": "^7.1.0",
+    "@types/node": "^26.6.6",
+    "semantic-release": "^26.0.1",
+    "tsup": "^9.0.0",
+    "tsx": "^4.22.4",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

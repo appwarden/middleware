@@ -57,6 +57,16 @@ jobs:
           pnpm check:ci
           pnpm test:coverage
           pnpm test:vercel
+      - name: Run the CLI's checks
+        # The root Vitest run excludes `packages/**`: this job's pool is workerd and the CLI's
+        # suite runs in Node. Its integration config builds the binary in `globalSetup`, so the
+        # build is not repeated here. `check:types` is not part of `build` — tsup only checks the
+        # files the entry reaches — and the root `check:ci` does not cover `packages/**`.
+        run: |
+          pnpm --filter appwarden check:types
+          pnpm --filter appwarden test:unit
+          pnpm --filter appwarden exec vitest run --config vitest.config.integration.ts
+
       - name: Run security checks
         run: |
           # Audit dependencies for security vulnerabilities

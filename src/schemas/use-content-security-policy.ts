@@ -2,7 +2,7 @@ import { z } from "zod"
 import {
   ContentSecurityPolicySchema,
   ContentSecurityPolicyType,
-} from "../types"
+} from "../types/csp"
 import {
   AppwardenConfigErrorKey,
   AppwardenConfigErrorMessages,

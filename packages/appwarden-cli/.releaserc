@@ -1,0 +1,48 @@
+{
+  "branches": ["main"],
+  "debug": true,
+  "tagFormat": "appwarden@${version}",
+  "plugins":
+    [
+      [
+        "@semantic-release/commit-analyzer",
+        {
+          "releaseRules":
+            [
+              { "release": false },
+              { "scope": "appwarden-cli", "type": "feat", "release": "minor" },
+              { "scope": "appwarden-cli", "type": "fix", "release": "patch" },
+              { "scope": "appwarden-cli", "type": "perf", "release": "patch" },
+              { "scope": "appwarden-cli", "type": "patch", "release": "patch" },
+              { "scope": "appwarden-cli", "type": "minor", "release": "minor" },
+              { "scope": "appwarden-cli", "type": "major", "release": "major" },
+              {
+                "scope": "appwarden-cli",
+                "breaking": true,
+                "release": "major",
+              },
+            ],
+        },
+      ],
+      "@semantic-release/release-notes-generator",
+      [
+        "@semantic-release/changelog",
+        {
+          "changelogTitle": "# Changelog\n\nAll notable changes to this project will be documented in this file. See\n[Conventional Commits](https://conventionalcommits.org) for commit guidelines.",
+        },
+      ],
+      [
+        "@amanda-mitchell/semantic-release-npm-multiple",
+        {
+          "registries":
+            { "public": { "npmPublish": true, "provenance": true } },
+        },
+      ],
+      [
+        "@semantic-release/exec",
+        {
+          "successCmd": "node ../../scripts/create-version-pr.cjs ${nextRelease.version} packages/appwarden-cli",
+        },
+      ],
+    ],
+}
