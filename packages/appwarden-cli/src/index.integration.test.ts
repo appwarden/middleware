@@ -26,6 +26,28 @@ describe("CLI binary", () => {
     expect(output).toContain("--version")
   })
 
+  it("renders `domains view` as a subcommand, not as a `view` argument", () => {
+    // `NO_COLOR` is what this CLI honours (not `FORCE_COLOR`), so the assertions below see plain
+    // text rather than escape-wrapped terms.
+    const env = { ...process.env, NO_COLOR: "1" }
+    const domainsHelp = execSync("node build/index.js domains --help", {
+      cwd: cliRoot,
+      encoding: "utf-8",
+      env,
+    })
+
+    expect(domainsHelp).toContain("view [options] [hostname]")
+    // A multi-word `program.command()` string would put the literal in the usage line, e.g.
+    // `appwarden domains <view> [hostname]`.
+    expect(
+      execSync("node build/index.js domains view --help", {
+        cwd: cliRoot,
+        encoding: "utf-8",
+        env,
+      }),
+    ).toContain("Usage: appwarden domains view [options] [hostname]")
+  })
+
   it("renders the version and nothing else", () => {
     const output = execSync("node build/index.js --version", {
       cwd: cliRoot,
