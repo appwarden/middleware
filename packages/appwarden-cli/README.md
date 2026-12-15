@@ -2,6 +2,10 @@
 
 > CLI to manage Appwarden monitors and deployments. Learn more at https://appwarden.io/docs/getting-started
 
+`appwarden` lives in the [`appwarden/middleware`](https://github.com/appwarden/middleware) repository,
+next to the [`@appwarden/middleware`](https://www.npmjs.com/package/@appwarden/middleware) package it
+configures. It scaffolds and syncs the `.appwarden/domains/*.yml` files that the middleware reads.
+
 ## Features
 
 - **HTTP/2 Support**: Automatically uses HTTP/2 when probing domains (with automatic fallback to HTTP/1.1)
@@ -139,8 +143,9 @@ The scope is what namespaces a commit to this CLI: only a push whose commit mess
 
 1. Open a PR with your changes using the commit format above
 2. Merge the PR into `main`
-3. The [`release-cli.yml`](../../.github/workflows/release-cli.yml) GitHub Action runs, if the merged
-   commit names the `appwarden-cli` scope:
+3. The
+   [`release-cli.yml`](https://github.com/appwarden/middleware/blob/main/.github/workflows/release-cli.yml)
+   GitHub Action runs, if the merged commit names the `appwarden-cli` scope:
    - Checks the release configuration, type-checks the CLI, then runs its unit and integration
      suites
    - Runs `semantic-release` to determine the next version

@@ -4,7 +4,8 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/appwarden/middleware.git"
+    "url": "git+https://github.com/appwarden/middleware.git",
+    "directory": "packages/appwarden-cli"
   },
   "private": false,
   "description": "CLI tool to manage Appwarden monitors and deployments",
