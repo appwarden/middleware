@@ -48,7 +48,7 @@ const websiteMonitor = {
   content: "123:123:123",
 }
 
-const dnsMonitor = {
+const serviceMonitor = {
   url: "test.appwarden.work",
   headers: [
     {
@@ -433,6 +433,35 @@ describe("ApiMiddlewareConfigSchema", () => {
 })
 
 describe("infrastructure-monitor-file", () => {
+  it("should name services.monitors when it rejects a duplicate url", async () => {
+    const parsed = await parseYAML(
+      [
+        "hostname: appwarden.work",
+        "version: 1",
+        "dns:",
+        "  monitors:",
+        "    - name: test.appwarden.work",
+        "      type: AAAA",
+        "      content: 123:123:123",
+        "services:",
+        "  monitors:",
+        "    - url: test.appwarden.work",
+        "      status: 200",
+        "      headers: []",
+        "    - url: test.appwarden.work",
+        "      status: 200",
+        "      headers: []",
+        "",
+      ].join("\n"),
+      DomainConfigurationFile,
+    )
+
+    expect(parsed.success).toBe(false)
+    expect((parsed as any).error.issues.map((i: any) => i.message)).toContain(
+      'The `["services"]["monitors"]` includes a duplicate `url`.',
+    )
+  })
+
   it("should report a file that is not valid YAML as a failed parse", async () => {
     const parsed = await parseYAML("hostname: [", DomainConfigurationFile)
 
@@ -457,7 +486,7 @@ describe("infrastructure-monitor-file", () => {
           links: [],
         },
         middleware: [],
-        monitors: [dnsMonitor],
+        monitors: [serviceMonitor],
       },
     })
   })
@@ -470,7 +499,7 @@ describe("infrastructure-monitor-file", () => {
       version: 1,
       services: {
         options: { links: [] },
-        monitors: [dnsMonitor],
+        monitors: [serviceMonitor],
       },
       dns: {
         options: { links: [], provider: monitorDNSProviders.Unspecified },
@@ -497,7 +526,7 @@ describe("infrastructure-monitor-file", () => {
           links: [],
         },
         middleware: [],
-        monitors: [dnsMonitor],
+        monitors: [serviceMonitor],
       },
     })
   })
