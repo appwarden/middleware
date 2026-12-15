@@ -349,7 +349,7 @@ export const DomainConfigurationFile = z
             )
           })
         : true,
-    `The \`["services"]["monitors"]\` includes a duplicate \`url\`.`,
+    `The \`["services"]["values"]\` includes a duplicate \`url\`.`,
   )
   .refine(
     (schema) =>
@@ -365,7 +365,7 @@ export const DomainConfigurationFile = z
             })
           })
         : true,
-    `The \`["services"]["monitors"]["headers"]\` includes a duplicate entry.`,
+    `The \`["services"]["values"]["headers"]\` includes a duplicate entry.`,
   )
   .refine(
     (schema) =>
@@ -392,7 +392,7 @@ export const DomainConfigurationFile = z
             ),
           )
         : true,
-    `One of the \`dns["monitors"]["name"]\`'s is not a valid subdomain of \`hostname\`.`,
+    `One of the \`dns["monitors"]["url"]\`'s is not a valid subdomain of \`hostname\`.`,
   )
   .refine(
     (schema) =>
