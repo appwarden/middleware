@@ -38,8 +38,8 @@
       "default": "./vercel.js"
     },
     "./domain-configuration": {
-      "types": "./domain-configuration.d.ts",
-      "default": "./domain-configuration.js"
+      "types": "./build/domain-configuration.d.ts",
+      "default": "./build/domain-configuration.js"
     },
     "./cloudflare": {
       "types": "./cloudflare.d.ts",
