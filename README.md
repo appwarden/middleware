@@ -27,12 +27,6 @@ The table below summarizes which Appwarden features are available on each platfo
 | Cloudflare – Next.js (OpenNext adapter) | `@appwarden/middleware/cloudflare/nextjs`         | ✅         | ✅  | ❌        |
 | Vercel - Universal middleware           | `@appwarden/middleware/vercel`                    | ✅         | ✅  | ❌        |
 
-The table lists the adapter entrypoints. `@appwarden/middleware/domain-configuration` is a
-different kind of export: it carries the `zod` schema for a domain-configuration file rather than
-middleware to run, so it has no platform behaviour to compare. It exists because the `appwarden` CLI
-generates that file's JSON Schema at build time and `@appwarden/shared` validates the same file, and
-both need one copy of the schema rather than two.
-
 Nonce-based CSP requires HTML rewriting and is only available on Cloudflare. Next.js on Cloudflare (OpenNext) and Vercel Edge Middleware apply CSP headers only and do **not** support nonces. If you are using Next.js on Cloudflare, please use the Cloudflare Universal middleware for CSP nonce support.
 
 ## Configuration
