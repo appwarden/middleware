@@ -1,0 +1,84 @@
+name: 🧮 Release preview
+
+# Both packages release from `main`, each `.releaserc` analyses every commit on the branch, and the
+# commit scope is what decides which package a change belongs to. The result is not something a
+# reviewer can read off the diff, so this posts what a pull request would publish — computed by
+# `scripts/preview-release.mjs` with the same commit analyzer the release job runs.
+on:
+  pull_request:
+    # `edited` matters: a squash merge publishes the pull request title, so retitling changes the
+    # answer without changing a single commit.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: write # the sticky comment
+
+concurrency:
+  group: release-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Preview the release 🧮
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Tags give the last released version from each `tagFormat`; history gives the commits the
+          # pull request would add to `main`.
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+        # Version is automatically read from package.json packageManager field
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+          cache: pnpm
+
+      - name: Install dependencies
+        # Only the analyzer and `semver` are needed: they are resolved through `semantic-release`, so
+        # the preview cannot disagree with the release job about the rules.
+        run: |
+          npm config set ignore-scripts true
+          pnpm install --ignore-scripts --frozen-lockfile
+        env:
+          NPM_CONFIG_PROGRESS: "false"
+
+      - name: Compute the preview
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node scripts/preview-release.mjs \
+            --base "$BASE_SHA" \
+            --head "$HEAD_SHA" \
+            --title "$PR_TITLE" > "$RUNNER_TEMP/preview.md"
+          cat "$RUNNER_TEMP/preview.md"
+
+      - name: Post the comment
+        # A pull request from a fork gets a read-only token, so the comment would fail. The preview is
+        # still in the job log above; the release itself is unaffected either way.
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # One comment, edited in place: a comment per push would bury the pull request.
+          existing="$(gh api "repos/${{ github.repository }}/issues/$PR_NUMBER/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- release-preview -->")) | .id' | head -1)"
+
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$existing" \
+              -F "body=@$RUNNER_TEMP/preview.md" > /dev/null
+            echo "Updated the release preview comment ($existing)."
+          else
+            gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/preview.md" > /dev/null
+            echo "Posted the release preview comment."
+          fi

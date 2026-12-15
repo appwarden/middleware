@@ -30,23 +30,24 @@
  */
 
 import { readFileSync } from "node:fs"
-import { createRequire } from "node:module"
-import { dirname, join, relative } from "node:path"
-import { pathToFileURL } from "node:url"
-import YAML from "yaml"
-
-// Resolved from this file rather than the working directory: `check:ci` runs it from the
-// repository root and the CLI's release job runs it through `--filter` from the same place, but a
-// check that silently found nothing when run from elsewhere would be worse than no check.
-const repoRoot = join(import.meta.dirname, "..")
-const pathTo = (name) => join(repoRoot, name)
-const shown = (path) => relative(repoRoot, path)
+import { dirname, join } from "node:path"
+import {
+  analyzeMessage,
+  loadAnalyzer,
+  loadReleaseConfig,
+  nextVersion,
+  pathTo,
+  pluginConfig,
+  pluginNames,
+  releaseRulesOf,
+  shown,
+} from "./lib/release-configs.mjs"
 
 const failures = []
 
 function load(path) {
   try {
-    return YAML.parse(readFileSync(path, "utf8"))
+    return loadReleaseConfig(path)
   } catch (error) {
     failures.push(
       `${shown(path)}: semantic-release cannot load it — ${error.message}`,
@@ -55,26 +56,12 @@ function load(path) {
   }
 }
 
-function pluginConfig(config, name) {
-  const plugin = (config.plugins ?? []).find(
-    (entry) => (Array.isArray(entry) ? entry[0] : entry) === name,
-  )
-  return plugin ? (Array.isArray(plugin) ? plugin[1] : {}) : null
-}
-
-function pluginNames(config) {
-  return (config.plugins ?? []).map((entry) =>
-    Array.isArray(entry) ? entry[0] : entry,
-  )
-}
-
 function releaseRules(config, path) {
-  const plugin = pluginConfig(config, "@semantic-release/commit-analyzer")
-  if (!plugin || !Array.isArray(plugin.releaseRules)) {
+  const rules = releaseRulesOf(config)
+  if (!rules) {
     failures.push(`${path}: no @semantic-release/commit-analyzer releaseRules`)
-    return null
   }
-  return plugin.releaseRules
+  return rules
 }
 
 function checkBranches(config, path) {
@@ -300,34 +287,23 @@ const EXPECTED_RELEASES = [
   },
 ]
 
-async function checkReleases() {
-  const require = createRequire(import.meta.url)
-  const logger = { log() {}, debug() {} }
-
-  let analyzeCommits
+async function loadAnalyzerOrFail() {
   try {
-    // Resolved through semantic-release's own dependencies: the analyzer is not a dependency of
-    // this repository, but this is the exact copy the release job will use.
-    const analyzerEntry = createRequire(
-      require.resolve("semantic-release"),
-    ).resolve("@semantic-release/commit-analyzer")
-    ;({ analyzeCommits } = await import(pathToFileURL(analyzerEntry).href))
+    return await loadAnalyzer()
   } catch (error) {
     failures.push(
       `could not load the commit analyzer semantic-release uses (${error.message}) — the release rules below are unverified`,
     )
-    return
+    return null
   }
+}
+
+async function checkReleases() {
+  const analyzeCommits = await loadAnalyzerOrFail()
+  if (!analyzeCommits) return
 
   const releaseFor = (releaseRules, message) =>
-    analyzeCommits(
-      { releaseRules },
-      {
-        commits: [{ hash: "0".repeat(40), message }],
-        cwd: repoRoot,
-        logger,
-      },
-    )
+    analyzeMessage(analyzeCommits, releaseRules, message)
 
   for (const row of EXPECTED_RELEASES) {
     for (const [name, releaseRules, expected] of [
@@ -335,7 +311,7 @@ async function checkReleases() {
       ["appwarden", cliRules, row.cli],
     ]) {
       if (!releaseRules) continue
-      const actual = (await releaseFor(releaseRules, row.message)) ?? null
+      const actual = await releaseFor(releaseRules, row.message)
       if (actual !== expected) {
         failures.push(
           `${JSON.stringify(row.message)}: ${name} releases ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`,
@@ -344,6 +320,33 @@ async function checkReleases() {
     }
   }
 }
+
+// `preview-release.mjs` reports the numbers these two produce, and it runs on pull requests where
+// nothing else verifies them. Semantic-release's own `semver.inc` is what turns a release type into
+// a version, so the cases pinned here are the ones the two configs can actually reach.
+function checkVersionArithmetic() {
+  const cases = [
+    ["3.18.3", "patch", "3.18.4"],
+    ["3.18.3", "minor", "3.19.0"],
+    ["3.18.3", "major", "4.0.0"],
+    ["1.11.0", "patch", "1.11.1"],
+    ["1.11.0", "minor", "1.12.0"],
+    ["1.11.0", "major", "2.0.0"],
+    ["3.18.3", null, null],
+    [null, "patch", "1.0.0"],
+  ]
+
+  for (const [last, type, expected] of cases) {
+    const actual = nextVersion(last, type)
+    if (actual !== expected) {
+      failures.push(
+        `nextVersion(${JSON.stringify(last)}, ${JSON.stringify(type)}) is ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`,
+      )
+    }
+  }
+}
+
+checkVersionArithmetic()
 
 if (middlewareRules && cliRules) {
   await checkReleases()
