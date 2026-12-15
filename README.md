@@ -429,6 +429,7 @@ This package is published with npm trusted publishers, to prevent npm token exfi
 
 - This project uses Conventional Commits and automated release tooling to keep versions and the changelog up to date.
 - Patch releases may include bug fixes and internal maintenance or dependency updates (for example, Cloudflare Workers types, Wrangler, and GitHub Action tooling). New features are shipped in minor releases.
+- `appwarden`, the CLI in `packages/appwarden-cli`, releases from this repository too. Both packages release from `main`, so the commit scope is what separates them: a commit scoped `(appwarden-cli)` releases the CLI and is ignored here, and every other commit is analysed by this package's rules (`docs:` and `chore:` included, though neither produces a release). The one exception is a bare `major:` — it would be indistinguishable from `major(appwarden-cli):` at analysis time, so `commitlint` and `checks.yml` both reject it. `scripts/check-release-configs.mjs` asserts both directions on every CI run.
 - See `CHANGELOG.md` for the complete release history.
 
 ## License

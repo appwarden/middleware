@@ -2,14 +2,29 @@
   "branches": [{ "name": "main", "channel": "latest" }],
   "debug": true,
   "tagFormat": "@appwarden/middleware@${version}",
-  "plugins":
-    [
+  "plugins": [
       [
         "@semantic-release/commit-analyzer",
         {
+          # `packages/appwarden-cli` releases from `main` too, so this config analyses the same
+          # commits and has to ignore the CLI's own ones. Order is load-bearing, and the three
+          # facts that decide it are measured by `scripts/check-release-configs.mjs`:
+          #
+          # - A rule's `scope` is matched by `micromatch` against the commit's scope, so
+          #   `!appwarden-cli` only matches when a scope is *present*. A `fix:` with no scope
+          #   matches nothing here and falls through to semantic-release's default rules, which
+          #   cover `feat`, `fix` and `perf` — but not this repository's `patch`/`minor`/`major`
+          #   bump types. `patch` and `minor` get an unscoped rule of their own below; `major`
+          #   cannot, for the reason in the third bullet.
+          # - A matched `release: false` is outranked by any *later* matching rule, so the
+          #   suppression has to come last. A matched `major` stops the analysis instead, which
+          #   is why the one rule that can produce `major` keeps the negation: a
+          #   `major(appwarden-cli):` commit must not break out before the suppression is read.
+          # - For the same reason `major` gets no unscoped rule: one would match
+          #   `major(appwarden-cli):` too. `commitlint`'s `bump-type-requires-scope` rule makes a
+          #   bare `major:` impossible instead.
           "releaseRules":
             [
-              { "scope": "appwarden-cli", "release": false },
               { "type": "feat", "release": "minor", "scope": "!appwarden-cli" },
               { "type": "fix", "release": "patch", "scope": "!appwarden-cli" },
               { "type": "perf", "release": "patch", "scope": "!appwarden-cli" },
@@ -28,6 +43,9 @@
                 "release": "major",
                 "scope": "!appwarden-cli",
               },
+              { "type": "patch", "release": "patch" },
+              { "type": "minor", "release": "minor" },
+              { "scope": "appwarden-cli", "release": false },
             ],
         },
       ],
