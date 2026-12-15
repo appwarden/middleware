@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.18.3](https://github.com/appwarden/middleware/compare/%40appwarden%2Fmiddleware%403.18.2...%40appwarden%2Fmiddleware%403.18.3) (2026-12-15)
+
+### Bug Fixes
+
+* **appwarden-cli:** refuse to overwrite a config it cannot read ([728eb40](https://github.com/appwarden/middleware/commit/728eb4059da72e7cd1e5433bbfb7384243ac9a70))
+* **appwarden-cli:** tag its releases and match its changelog heading ([d67a75e](https://github.com/appwarden/middleware/commit/d67a75ed83c1001d7543413d436551f9343690d7))
+* **middleware:** release unscoped patch and minor commits again ([646f7db](https://github.com/appwarden/middleware/commit/646f7db19a8ed3f7435ab41892ac9cc7ea17c6aa))
+
+### Features
+
+* **appwarden-cli:** move the appwarden CLI into the middleware repository ([7b3e1d1](https://github.com/appwarden/middleware/commit/7b3e1d1b3b5536594e9abc73b353ef6c9a8bb33d)), closes [npm/cli#9969](https://github.com/npm/cli/issues/9969)
+
 ## [3.18.1](https://github.com/appwarden/middleware/compare/%40appwarden%2Fmiddleware%403.18.0...%40appwarden%2Fmiddleware%403.18.1) (2026-12-15)
 
 ### Bug Fixes
