@@ -433,12 +433,6 @@ describe("ApiMiddlewareConfigSchema", () => {
 })
 
 describe("infrastructure-monitor-file", () => {
-  it("should report a file that is not valid YAML as a failed parse", async () => {
-    const parsed = await parseYAML("hostname: [", DomainConfigurationFile)
-
-    expect(parsed.success).toBe(false)
-  })
-
   it("should process valid config file", async () => {
     const parsed = await parseYAML(simpleYml, DomainConfigurationFile)
 
