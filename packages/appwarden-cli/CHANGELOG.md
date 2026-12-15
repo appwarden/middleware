@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.11.1](https://github.com/appwarden/middleware/compare/appwarden%401.11.0...appwarden%401.11.1) (2026-12-15)
+
+### Bug Fixes
+
+* **appwarden-cli:** nest domains view and name the hostname it could not find ([1bb2a45](https://github.com/appwarden/middleware/commit/1bb2a45cd54566c87cb84f7212a3af978feaff34))
+
 ## [1.11.0](https://github.com/appwarden/middleware/compare/appwarden%401.10.0...appwarden%401.11.0) (2026-12-15)
 
 ### Bug Fixes
