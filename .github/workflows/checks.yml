@@ -52,6 +52,19 @@ jobs:
         run: |
           pnpm prepare
 
+      - name: Fail on a bump type without a scope
+        # `patch:`, `minor:` and `major:` force a release, and the two release configs tell the
+        # packages apart by commit scope. The `commit-msg` hook requires a scope on `major` — the
+        # one type whose scope-less form releases nothing at all — but a message written or edited
+        # in the GitHub UI never runs the hook, so that release would disappear silently. Only
+        # `major:` is checked: `patch:` and `minor:` release without a scope by design.
+        run: |
+          messages="$(jq -r '[.pull_request.title // empty, (.commits[]?.message? // empty), (.head_commit.message // empty)] | .[]' "$GITHUB_EVENT_PATH")"
+          if printf '%s\n' "$messages" | grep -nE '^major!?:'; then
+            echo "::error::a \`major\` commit needs a scope, e.g. major(middleware): ... or major(appwarden-cli): ... — without one it releases neither package."
+            exit 1
+          fi
+
       - name: Run code quality checks
         run: |
           pnpm check:ci

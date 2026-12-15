@@ -1,4 +1,9 @@
 name: 🚀 Release @appwarden/middleware
+
+# `appwarden` releases from `main` on the same event, and each `.releaserc` analyses every commit
+# on the branch, so the commit scope is what tells the two apart: this package's rules ignore
+# `appwarden-cli`, and `packages/appwarden-cli/.releaserc` ignores everything else.
+# `scripts/check-release-configs.mjs` asserts both directions in `check:ci`.
 on:
   push:
     branches:
