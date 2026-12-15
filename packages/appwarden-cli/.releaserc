@@ -51,7 +51,7 @@
       [
         "@semantic-release/exec",
         {
-          "successCmd": "node ../../scripts/create-version-pr.cjs ${nextRelease.version} packages/appwarden-cli",
+          "successCmd": "node ../../scripts/push-release-state.cjs ${nextRelease.version} packages/appwarden-cli",
         },
       ],
     ],

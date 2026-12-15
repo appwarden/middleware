@@ -23,10 +23,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Minted before the checkout so `actions/checkout` persists it as the git
+      # credential. `scripts/push-release-state.cjs` pushes the version commit to
+      # protected `main` with whatever git holds; the App is on the ruleset's
+      # bypass list and `GITHUB_TOKEN` is not. The App carries `contents: write`
+      # on this repository and nothing else.
+      - name: Mint the release App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: appwarden
+          repositories: middleware
+
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Needed for semantic-release to generate correct version numbers
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6.1.1
