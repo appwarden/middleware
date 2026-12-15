@@ -1,0 +1,101 @@
+name: 🎛️ Release appwarden
+
+# The CLI publishes from this repository because its previous home, `appwarden-core`, was renamed
+# after 2026-07-15. GitHub mints an immutable OIDC subject for a renamed repository and npm's
+# trusted-publisher exchange only matches the legacy name-only subject (npm/cli#9969), so a release
+# from there cannot authenticate until npm ships a registry-side fix that has no ETA.
+#
+# This job is deliberately standalone — no `workflow_call`, no `workflow_dispatch` — and declares no
+# GitHub environment. npm validates the workflow filename and the environment recorded in the OIDC
+# subject, so a wrapper or an `environment:` here would change the claim npm compares and the publish
+# would fail with the same "package not found" the move exists to escape.
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write # semantic-release creates the tag and the release
+  pull-requests: write # the version-PR step opens a PR, since `main` is protected
+  id-token: write # the OIDC token trusted publishing exchanges for a registry token
+
+# A push to `main` is not necessarily about the CLI: this repository also releases
+# `@appwarden/middleware` from the same branch. GitHub cannot filter `on.push` by commit message,
+# so this job reads the pushed commit and the release below is skipped unless the commit namespaces
+# itself to the CLI. Both `.releaserc` files also ignore the other package's scope, which is what
+# stops a `(appwarden-cli)` commit bumping the middleware and a `(middleware)` commit bumping the CLI.
+jobs:
+  namespace-check:
+    name: Check the commit namespace 🏷️
+    runs-on: ubuntu-latest
+    outputs:
+      should_release: ${{ steps.check.outputs.should_release }}
+    steps:
+      - name: Check the commit message
+        id: check
+        env:
+          # The whole message, not just the subject: a pull request merged with a merge commit
+          # carries its title in the merge commit's body, and that title is the message we gate on.
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          # The types are the ones this repository's commitlint accepts and
+          # `packages/appwarden-cli/.releaserc` maps to a version bump, and `appwarden-cli` is the
+          # scope that namespaces the commit to the CLI, e.g. `fix(appwarden-cli): ...`. A
+          # breaking-change `!` before the colon is accepted too — the commit is about the CLI —
+          # though only the `major` type produces a major bump.
+          if printf '%s\n' "$COMMIT_MESSAGE" | grep -qE '^(fix|feat|perf|patch|minor|major)\(appwarden-cli\)!?:'; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            echo "No <type>(appwarden-cli): subject in the pushed commit; skipping the CLI release."
+          fi
+
+  release:
+    name: Release a new appwarden version 🚀
+    needs: namespace-check
+    if: needs.namespace-check.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # semantic-release resolves the previous version from the `appwarden@*` tags
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+        # Version is automatically read from package.json packageManager field
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+
+      - name: Install dependencies
+        run: |
+          npm config set ignore-scripts true
+          npm config set audit true
+          pnpm install --ignore-scripts --frozen-lockfile
+        env:
+          NPM_CONFIG_PROGRESS: "false"
+
+      - name: Run post-install scripts
+        run: pnpm prepare
+
+      - name: Run the CLI's checks
+        run: |
+          pnpm --filter appwarden check:types
+          pnpm --filter appwarden test:unit
+          pnpm --filter appwarden exec vitest run --config vitest.config.integration.ts
+
+      - name: Release 🚀
+        run: pnpm --filter appwarden release
+        env:
+          # Trusted publishing: the OIDC token is exchanged for a short-lived registry token, so an
+          # auth token must not be present. `NODE_AUTH_TOKEN` is emptied explicitly because
+          # `setup-node` writes one from `registry-url` into the generated .npmrc.
+          PUBLIC_NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+          NODE_AUTH_TOKEN: ""
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

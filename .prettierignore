@@ -17,3 +17,10 @@ coverage
 # Generated files
 CHANGELOG.md
 worker-configuration.d.ts
+
+# semantic-release loads these through cosmiconfig, which parses them as strict JSON: a
+# trailing comma is a load error, and the release fails only after the tag is pushed. Prettier
+# reads an extension-less `.releaserc` as JSON5 and adds exactly that comma, so these two files
+# are formatted by hand and guarded by `scripts/check-release-configs.mjs` instead.
+.releaserc
+packages/appwarden-cli/.releaserc

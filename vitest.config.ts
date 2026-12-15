@@ -51,6 +51,9 @@ export default defineConfig({
     exclude: [
       ...defaultExclude,
       "./build/**",
+      // Workspace packages carry their own Vitest config and run in their own step: this
+      // config's pool is workerd, where a package that imports `node:fs` cannot run.
+      "packages/**",
       "src/test/vercel-integration.test.ts",
       "scripts/generate-appwarden-config.test.ts",
       "scripts/appwarden-link.test.ts",
