@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.18.2](https://github.com/appwarden/middleware/compare/%40appwarden%2Fmiddleware%403.18.1...%40appwarden%2Fmiddleware%403.18.2) (2026-12-15)
+
+### Bug Fixes
+
+* **middleware:** restore "align the schema's messages with its fields" ([6c260a8](https://github.com/appwarden/middleware/commit/6c260a8d4a48442b632b853dd0aa0075cef4b518))
+* **middleware:** restore "cover the YAML syntax failure path" ([2722f56](https://github.com/appwarden/middleware/commit/2722f566668ccef701a79fa8d134e0461a44350e))
+* **middleware:** restore "keep the new exports entry un-prefixed" ([0a5d77e](https://github.com/appwarden/middleware/commit/0a5d77e07efe95879f70e810fe772d22e8bb2732))
+* **middleware:** restore "name the domain-configuration subpath" ([809423c](https://github.com/appwarden/middleware/commit/809423cbbb904c0af227fbb27d9bfa8347305a6f))
+* **middleware:** restore "publish the domain-configuration schema as a subpath" ([e79af0f](https://github.com/appwarden/middleware/commit/e79af0f9b54321500c4d899d01f07887f85ac90a))
+* **middleware:** restore "tighten link, subdomain and link-cap validation" ([ad31135](https://github.com/appwarden/middleware/commit/ad311351c25a7947bc98c3a6de857b8ebbe578cc))
+
 ## [3.18.1](https://github.com/appwarden/middleware/compare/%40appwarden%2Fmiddleware%403.18.0...%40appwarden%2Fmiddleware%403.18.1) (2026-12-15)
 
 ### Bug Fixes
