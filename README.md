@@ -7,6 +7,22 @@
 ![Test Coverage](https://img.shields.io/badge/coverage-93.53%25-brightgreen)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
+## Packages in this repository
+
+Two packages publish from here, and each npm page renders the README of the package it belongs to — this
+file for `@appwarden/middleware`, and
+[`packages/appwarden-cli/README.md`](https://github.com/appwarden/middleware/blob/main/packages/appwarden-cli/README.md)
+for the CLI.
+
+| package                 | what it is                                                                               | README                                                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `@appwarden/middleware` | the middleware and adapter entrypoints documented below                                  | this file                                                                                                                           |
+| `appwarden`             | the CLI that scaffolds and syncs the `.appwarden/domains/*.yml` files this package reads | [npm](https://www.npmjs.com/package/appwarden) · [source](https://github.com/appwarden/middleware/tree/main/packages/appwarden-cli) |
+
+Both release from `main`, with tags (`@appwarden/middleware@x.y.z`, `appwarden@x.y.z`) and commit scopes
+that keep one package's commits from bumping the other. See
+[Versioning & dependencies](#versioning--dependencies).
+
 ## Core Features
 
 - **Discord Integration**: Quarantine your website via Discord commands (`/quarantine [un]lock`)
