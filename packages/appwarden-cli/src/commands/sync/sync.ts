@@ -30,27 +30,60 @@ const YAML_LANGUAGE_SERVER_SCHEMA_COMMENT =
   "# yaml-language-server: $schema=https://unpkg.com/appwarden/build/domain-configuration-file.json"
 
 /**
+ * The result of looking for an existing domain configuration file. `invalid` is separate from
+ * `missing` on purpose: the caller writes the file afterwards, and it must not overwrite a
+ * hand-edited config just because one line of it failed to parse.
+ */
+type ExistingConfigResult =
+  | { status: "missing" }
+  | { status: "invalid"; filePath: string; reason: string }
+  | { status: "ok"; config: MonitorFileContent }
+
+/**
  * Reads existing domain configuration file if it exists
  * @param domain - The domain to read the configuration for
- * @returns The existing configuration or null if it doesn't exist
+ * @returns Whether a usable configuration exists, and the configuration when it does
  */
-const readExistingConfig = (domain: string): MonitorFileContent | null => {
+const readExistingConfig = (domain: string): ExistingConfigResult => {
   const filePath = `${domainsDir}/${domain.replaceAll(".", "-")}.yml`
   if (!fs.existsSync(filePath)) {
-    return null
+    return { status: "missing" }
+  }
+
+  // An empty file has nothing to preserve, and `YAML.parse` reports it as `null` rather than as
+  // syntax error, so it is treated as the file not being there yet.
+  let yamlContent: string
+  try {
+    yamlContent = fs.readFileSync(filePath, "utf-8")
+  } catch (error) {
+    return {
+      status: "invalid",
+      filePath,
+      reason: error instanceof Error ? error.message : String(error),
+    }
+  }
+
+  if (yamlContent.trim().length === 0) {
+    return { status: "missing" }
   }
 
   try {
-    const yamlContent = fs.readFileSync(filePath, "utf-8")
-    // Parse YAML and return the content
-    const parsed = YAML.parse(yamlContent) as MonitorFileContent
-    return parsed
+    const parsed: unknown = YAML.parse(yamlContent)
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {
+        status: "invalid",
+        filePath,
+        reason: "it does not describe a configuration object",
+      }
+    }
+
+    return { status: "ok", config: parsed as MonitorFileContent }
   } catch (error) {
-    console.warn(
-      `[@appwarden] Warning: Could not parse existing config for ${domain}:`,
-      error,
-    )
-    return null
+    return {
+      status: "invalid",
+      filePath,
+      reason: error instanceof Error ? error.message : String(error),
+    }
   }
 }
 
@@ -137,8 +170,16 @@ export const syncCommand = {
     }
 
     for (const [domain, subdomains] of Object.entries(domainsMap)) {
-      // Read existing configuration if it exists
-      const existingConfig = readExistingConfig(domain)
+      // Read existing configuration if it exists. An unreadable one stops the run: the write at
+      // the end of this iteration would otherwise replace whatever the user had written with a
+      // freshly generated file, and the warning that said so would scroll away.
+      const existing = readExistingConfig(domain)
+      if (existing.status === "invalid") {
+        throw new Error(
+          `Could not read ${existing.filePath}: ${existing.reason}. Fix or remove the file and run \`sync\` again — nothing was written for ${domain}.`,
+        )
+      }
+      const existingConfig = existing.status === "ok" ? existing.config : null
 
       // Create a set of subdomain hostnames that are being processed in this run
       const subdomainsBeingProcessed = new Set(
@@ -311,59 +352,60 @@ export const syncCommand = {
         ...monitoredRecords,
       ]
 
-      // Collect new website monitors for the subdomains being processed
-      const newWebsiteMonitors: WebsiteMonitor[] = []
+      // Collect new website monitors for the subdomains being processed. The probes are
+      // independent — each has its own 10s abort — so they run together: a serial loop cost the
+      // sum of every subdomain's round trip, and `Promise.all` keeps the array in `subdomains`
+      // order, which is what makes the generated YAML stable between runs.
       const cloudflareHostedUrls = new Set<string>()
 
-      for (const subdomain of subdomains) {
-        const subdomainWebsiteMonitor: WebsiteMonitor = {
-          url: subdomain.hostname,
-          status: 200,
-          headers: [],
-        }
-
-        let websiteResponse: Response | null = null
-        const controller = new AbortController()
-        const timeoutId = setTimeout(() => controller.abort(), 10000)
-        try {
-          websiteResponse = await fetch(
-            new URL(ensureProtocol(subdomain.hostname)),
-            {
-              headers: { "content-type": "text/html; charset=utf-8" },
-              signal: controller.signal,
-            },
-          )
-        } catch (error) {
-          if (error instanceof Error) {
-            console.log(
-              `[@appwarden] Error fetching website headers from ${subdomain.hostname}:`,
-              error.message,
+      const newWebsiteMonitors = await Promise.all(
+        subdomains.map(async (subdomain): Promise<WebsiteMonitor> => {
+          let websiteResponse: Response | null = null
+          const controller = new AbortController()
+          const timeoutId = setTimeout(() => controller.abort(), 10000)
+          try {
+            websiteResponse = await fetch(
+              new URL(ensureProtocol(subdomain.hostname)),
+              {
+                headers: { "content-type": "text/html; charset=utf-8" },
+                signal: controller.signal,
+              },
             )
+          } catch (error) {
+            if (error instanceof Error) {
+              console.log(
+                `[@appwarden] Error fetching website headers from ${subdomain.hostname}:`,
+                error.message,
+              )
+            }
+          } finally {
+            clearTimeout(timeoutId)
           }
-        } finally {
-          clearTimeout(timeoutId)
-        }
 
-        const websiteHeaders: WebsiteMonitor["headers"] = []
-        if (websiteResponse) {
-          for (const headerName of allowedHeaderNames) {
-            let headerValue = websiteResponse.headers.get(headerName)
-            if (headerValue) {
-              if (headerName === "content-security-policy") {
-                headerValue = normalizeCsp(headerValue)
+          const websiteHeaders: WebsiteMonitor["headers"] = []
+          if (websiteResponse) {
+            for (const headerName of allowedHeaderNames) {
+              let headerValue = websiteResponse.headers.get(headerName)
+              if (headerValue) {
+                if (headerName === "content-security-policy") {
+                  headerValue = normalizeCsp(headerValue)
+                }
+                websiteHeaders.push({ name: headerName, value: headerValue })
               }
-              websiteHeaders.push({ name: headerName, value: headerValue })
+            }
+
+            if (isCloudflareResponse(websiteResponse)) {
+              cloudflareHostedUrls.add(subdomain.hostname)
             }
           }
 
-          if (isCloudflareResponse(websiteResponse)) {
-            cloudflareHostedUrls.add(subdomain.hostname)
+          return {
+            url: subdomain.hostname,
+            status: 200,
+            headers: websiteHeaders,
           }
-        }
-
-        subdomainWebsiteMonitor.headers = websiteHeaders
-        newWebsiteMonitors.push(subdomainWebsiteMonitor)
-      }
+        }),
+      )
 
       // Merge website monitors: keep existing monitors that don't match the subdomains being processed
       const existingWebsiteMonitors = existingConfig?.services?.monitors ?? []
