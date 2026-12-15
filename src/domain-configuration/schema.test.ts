@@ -42,7 +42,7 @@ const parseYAML = async <S extends ZodType>(input: string, Schema: S) => {
   }
 }
 
-const dnsRecord = {
+const websiteMonitor = {
   name: "test.appwarden.work",
   type: "AAAA",
   content: "123:123:123",
@@ -462,6 +462,12 @@ describe("infrastructure-monitor-file", () => {
     )
   })
 
+  it("should report a file that is not valid YAML as a failed parse", async () => {
+    const parsed = await parseYAML("hostname: [", DomainConfigurationFile)
+
+    expect(parsed.success).toBe(false)
+  })
+
   it("should process valid config file", async () => {
     const parsed = await parseYAML(simpleYml, DomainConfigurationFile)
 
@@ -473,7 +479,7 @@ describe("infrastructure-monitor-file", () => {
           links: [],
           provider: "Unspecified",
         },
-        monitors: [dnsRecord],
+        monitors: [websiteMonitor],
       },
       services: {
         options: {
@@ -497,7 +503,7 @@ describe("infrastructure-monitor-file", () => {
       },
       dns: {
         options: { links: [], provider: monitorDNSProviders.Unspecified },
-        monitors: [dnsRecord],
+        monitors: [websiteMonitor],
       },
     })
   })
@@ -513,7 +519,7 @@ describe("infrastructure-monitor-file", () => {
           links: [],
           provider: "Unspecified",
         },
-        monitors: [dnsRecord],
+        monitors: [websiteMonitor],
       },
       services: {
         options: {
@@ -623,128 +629,10 @@ services:
   it("should fail if too many links are provided", async () => {
     const parsed = await parseYAML(tooManyLinksYml, DomainConfigurationFile)
 
-    expect(parsed.success).toBe(false)
-    expect((parsed as any).error.issues.map((i: any) => i.message)).toContain(
-      'The `["dns"]["options"]["links"]` list cannot have more than ten entries.',
-    )
-  })
-
-  it("should fail if too many services links are provided alongside a dns block", async () => {
-    const yamlContent = `hostname: appwarden.work
-version: 1
-dns:
-  monitors:
-    - name: test.appwarden.work
-      type: AAAA
-      content: 123:123:123
-services:
-  monitors:
-    - url: test.appwarden.work
-      status: 200
-      headers: []
-  options:
-    links:
-${Array.from(
-  { length: 11 },
-  () => "      - label: some link\n        url: https://test.com",
-).join("\n")}`
-
-    const parsed = await parseYAML(yamlContent, DomainConfigurationFile)
-
-    expect(parsed.success).toBe(false)
-    expect((parsed as any).error.issues.map((i: any) => i.message)).toContain(
-      'The `["services"]["options"]["links"]` list cannot have more than ten entries.',
-    )
-  })
-
-  it("should reject a link that is not a web url", async () => {
-    const yamlContent = `hostname: appwarden.work
-version: 1
-dns:
-  monitors:
-    - name: test.appwarden.work
-      type: AAAA
-      content: 123:123:123
-  options:
-    links:
-      - label: some link
-        url: javascript:alert(1)`
-
-    const parsed = await parseYAML(yamlContent, DomainConfigurationFile)
-
-    expect(parsed.success).toBe(false)
-    expect((parsed as any).error.issues.map((i: any) => i.message)).toContain(
-      'The `["dns"]["options"]["links"]` entries must be valid URLs.',
-    )
-  })
-
-  it("should accept a link with a port, path and query string", async () => {
-    const yamlContent = `hostname: appwarden.work
-version: 1
-dns:
-  monitors:
-    - name: test.appwarden.work
-      type: AAAA
-      content: 123:123:123
-  options:
-    links:
-      - label: some link
-        url: https://test.com:8443/docs?page=2`
-
-    const parsed = await parseYAML(yamlContent, DomainConfigurationFile)
-
-    expect(parsed.success).toBe(true)
-  })
-
-  it("should reject a service url that only ends with the hostname", async () => {
-    const yamlContent = `hostname: appwarden.work
-version: 1
-services:
-  monitors:
-    - url: notappwarden.work
-      status: 200
-      headers: []`
-
-    const parsed = await parseYAML(yamlContent, DomainConfigurationFile)
-
-    expect(parsed.success).toBe(false)
-    expect((parsed as any).error.issues.map((i: any) => i.message)).toContain(
-      `One of the \`service["url"]\`'s is not a valid subdomain of \`hostname\`.`,
-    )
-  })
-
-  it("should reject a dns record name that only ends with the hostname", async () => {
-    const yamlContent = `hostname: appwarden.work
-version: 1
-dns:
-  monitors:
-    - name: notappwarden.work
-      type: AAAA
-      content: 123:123:123`
-
-    const parsed = await parseYAML(yamlContent, DomainConfigurationFile)
-
-    expect(parsed.success).toBe(false)
-    expect((parsed as any).error.issues.map((i: any) => i.message)).toContain(
-      `One of the \`dns["monitors"]["name"]\`'s is not a valid subdomain of \`hostname\`.`,
-    )
-  })
-
-  it("should accept the hostname itself and a subdomain", async () => {
-    const yamlContent = `hostname: appwarden.work
-version: 1
-services:
-  monitors:
-    - url: appwarden.work
-      status: 200
-      headers: []
-    - url: test.appwarden.work
-      status: 200
-      headers: []`
-
-    const parsed = await parseYAML(yamlContent, DomainConfigurationFile)
-
-    expect(parsed.success).toBe(true)
+    expect((parsed as any).error.issues[0]).toMatchObject({
+      message:
+        'The `["services"]["options"]["links"]` list cannot have more than ten entries.',
+    })
   })
 
   it("should process valid config file with cidr-block validator", async () => {

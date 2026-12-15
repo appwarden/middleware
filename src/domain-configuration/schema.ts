@@ -17,15 +17,29 @@ import { monitorDNSProviders } from "./monitor-dns-providers"
 import { isValidHostname } from "./parse-domain"
 import { toUrl } from "./url"
 
-// The provider list is part of the schema's surface: a consumer that wants to offer the
-// allowed providers should not have to reach a second copy of it.
-export { monitorDNSProviders } from "./monitor-dns-providers"
-export type { MonitorDNSProviders } from "./monitor-dns-providers"
-
 export enum MonitorValidator {
   startsWith = "starts-with",
   cidrBlock = "cidr-block",
 }
+
+export const InputDNSRecordConfigSchema = z
+  .object({
+    name: z.string(),
+    type: z.string().transform((schema) => schema.toUpperCase()),
+    validator: z.nativeEnum(MonitorValidator).optional(),
+    content: z.string().or(
+      z.array(
+        z.object({
+          content: z.string(),
+          validator: z.nativeEnum(MonitorValidator).optional(),
+        }),
+      ),
+    ),
+  })
+  .refine(
+    (schema) => toUrl(schema.name),
+    '`dns["name"]` must be a valid domain name (e.g. app.example.com)',
+  )
 
 export const DNSRecordConfigSchema = z
   .object({
@@ -64,25 +78,6 @@ export const ServiceConfigSchema = z.object({
 })
 
 export type ServiceConfigType = z.infer<typeof ServiceConfigSchema>
-
-const hostnameOf = (url: string) => (toUrl(url) as URL).hostname
-
-// `endsWith` alone would accept `notappwarden.work` as a subdomain of `appwarden.work`,
-// so the base has to sit on a label boundary.
-const isSameOrSubdomainOf = (hostname: string, baseHostname: string) =>
-  hostname === baseHostname || hostname.endsWith(`.${baseHostname}`)
-
-// The links are rendered as links, so both a bare hostname and a full URL with a port,
-// path or query string have to pass. Parsing the URL first is what checks the parts
-// `isValidHostname` never sees, and requiring `http(s)` keeps a `javascript:` URL out.
-const isWebUrl = (value: string) => {
-  const url = toUrl(value)
-  return (
-    url !== false &&
-    (url.protocol === "http:" || url.protocol === "https:") &&
-    isValidHostname(url.hostname)
-  )
-}
 
 const isRelativePath = (value: string) =>
   !value.includes("://") && !value.startsWith("//") && !value.includes("\\")
@@ -262,12 +257,49 @@ export const BaseDomainConfigurationFile = z.object({
     .optional(),
 })
 
-// `@appwarden/shared` exports these two names as separate objects, but their bodies are
-// identical: the DNS record an input file writes and the one a stored file reads back are
-// the same shape. One object carries both names so a change cannot land on only one side.
-export const BaseInputDomainConfigurationFile = BaseDomainConfigurationFile
-
-export const InputDNSRecordConfigSchema = DNSRecordConfigSchema
+export const BaseInputDomainConfigurationFile = z.object({
+  hostname: z.string().refine((hostname) => isValidHostname(hostname), {
+    message: "`hostname` must be a valid domain",
+  }),
+  version: z.number().default(1),
+  dns: z
+    .object({
+      monitors: InputDNSRecordConfigSchema.array(),
+      options: z
+        .object({
+          links: LinkSchema.array().optional().default([]),
+          provider: z
+            .enum([
+              monitorDNSProviders.Vercel,
+              monitorDNSProviders.Route53,
+              monitorDNSProviders.Cloudflare,
+              monitorDNSProviders.Unspecified,
+            ])
+            .default(monitorDNSProviders.Unspecified),
+        })
+        .optional()
+        .transform(
+          (schema) =>
+            schema ?? {
+              links: [],
+              provider: monitorDNSProviders.Unspecified,
+            },
+        ),
+    })
+    .optional(),
+  services: z
+    .object({
+      options: z
+        .object({
+          links: LinkSchema.array().optional().default([]),
+        })
+        .optional()
+        .default({ links: [] }),
+      monitors: ServiceConfigSchema.array().optional().default([]),
+      middleware: ServiceMiddlewareArraySchema.optional().default([]),
+    })
+    .optional(),
+})
 
 const renameWebsitesToServices = (input: unknown): unknown => {
   if (typeof input !== "object" || input === null || Array.isArray(input)) {
@@ -297,10 +329,9 @@ export const DomainConfigurationFile = z
   .refine(
     (schema) =>
       schema.services
-        ? schema.services.monitors.every((service) =>
-            isSameOrSubdomainOf(
-              hostnameOf(service.url),
-              hostnameOf(schema.hostname),
+        ? schema.services.monitors.every((website) =>
+            (toUrl(website.url) as URL).hostname.endsWith(
+              (toUrl(schema.hostname) as URL).hostname,
             ),
           )
         : true,
@@ -356,9 +387,8 @@ export const DomainConfigurationFile = z
     (schema) =>
       schema.dns
         ? schema.dns.monitors.every((monitor) =>
-            isSameOrSubdomainOf(
-              hostnameOf(monitor.name),
-              hostnameOf(schema.hostname),
+            (toUrl(monitor.name) as URL).hostname.endsWith(
+              (toUrl(schema.hostname) as URL).hostname,
             ),
           )
         : true,
@@ -366,24 +396,29 @@ export const DomainConfigurationFile = z
   )
   .refine(
     (schema) =>
-      (schema["dns"]?.options.links ?? []).every((link) => isWebUrl(link.url)),
+      schema["dns"]?.options.links
+        ? schema["dns"]?.options.links.every((link) =>
+            isValidHostname(link.url),
+          )
+        : true,
     `The \`["dns"]["options"]["links"]\` entries must be valid URLs.`,
   )
   .refine(
     (schema) =>
-      (schema["services"]?.options.links ?? []).every((link) =>
-        isWebUrl(link.url),
-      ),
+      schema["services"]?.options.links
+        ? schema["services"]?.options.links.every((link) =>
+            isValidHostname(link.url),
+          )
+        : true,
     `The \`["services"]["options"]["links"]\` entries must be valid URLs.`,
   )
-  // One cap per list: an if/else between them skips the second list whenever the first
-  // exists, and names the wrong list in whichever message it does produce.
   .refine(
-    (schema) => (schema["dns"]?.options.links ?? []).length <= 10,
-    `The \`["dns"]["options"]["links"]\` list cannot have more than ten entries.`,
-  )
-  .refine(
-    (schema) => (schema["services"]?.options.links ?? []).length <= 10,
+    (schema) =>
+      schema["dns"]?.options.links
+        ? schema["dns"]?.options.links.length <= 10
+        : schema["services"]?.options.links
+          ? schema["services"]?.options.links.length <= 10
+          : true,
     `The \`["services"]["options"]["links"]\` list cannot have more than ten entries.`,
   )
 
