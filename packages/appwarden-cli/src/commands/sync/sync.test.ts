@@ -1,5 +1,10 @@
 import fs from "fs"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import YAML from "yaml"
+// The schema for the file this command writes, from the package that publishes it. Both live in
+// this repository, and a release of the CLI ships a JSON Schema generated from the same source,
+// so a divergence between the two is a bug in one of them, not a compatibility question.
+import { DomainConfigurationFile } from "../../../../../src/domain-configuration/schema"
 import * as utils from "../../utils"
 import { syncCommand } from "./sync"
 
@@ -509,6 +514,41 @@ services:
     expect(fileContent).toContain("url: example.com")
     expect(fileContent).toContain("lock-page-slug: /maintenance")
     expect(fileContent).not.toContain("{{nonce}}")
+
+    mockExistsSync.mockReturnValue(true)
+  })
+
+  it("should refuse to overwrite a configuration it cannot read", async () => {
+    const brokenConfig = "hostname: [unterminated"
+    vi.spyOn(fs, "readFileSync").mockReturnValueOnce(brokenConfig)
+    mockExistsSync.mockReturnValue(true)
+
+    // The old behaviour warned and then wrote a fresh file over the user's config. The path is
+    // in the message because the file is what has to be fixed.
+    await expect(
+      syncCommand.action({ domain: ["example.com"] }),
+    ).rejects.toThrow("./.appwarden/domains/example-com.yml")
+    expect(mockWriteFileSync).not.toHaveBeenCalled()
+  })
+
+  it("should write a configuration the published schema accepts", async () => {
+    // No existing file: this test is about the file `sync` produces, and with `existsSync`
+    // returning false the command never reads one.
+    mockExistsSync.mockReturnValue(false)
+    mockGetDNSRecords.mockResolvedValueOnce([
+      { name: "example.com", type: "A", content: "192.0.2.1" },
+      { name: "www.example.com", type: "CNAME", content: "example.com" },
+    ])
+
+    await syncCommand.action({ domain: ["example.com", "www.example.com"] })
+
+    const [, fileContent] = mockWriteFileSync.mock.calls[0] as [string, string]
+    const result = DomainConfigurationFile.safeParse(YAML.parse(fileContent))
+
+    // `sync` generates the file the schema describes, and the schema is what the Appwarden bot
+    // and the dashboard validate against — a field added here and not there breaks consumers
+    // with no failure in this repository otherwise.
+    expect(result.success ? [] : result.error.issues).toEqual([])
 
     mockExistsSync.mockReturnValue(true)
   })
