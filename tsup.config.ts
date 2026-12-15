@@ -37,10 +37,6 @@ export default defineConfig({
   },
   entry: {
     index: "src/index.ts",
-    // The domain-configuration file schema is a subpath rather than part of the root
-    // entry: it is `zod`-heavy and the CLI is its only consumer, so bundling it into
-    // `index.js` would charge every middleware import for a schema it never reads.
-    "domain-configuration": "src/domain-configuration/schema.ts",
     vercel: "src/bundles/vercel.ts",
     cloudflare: "src/bundles/cloudflare.ts",
     "cloudflare/astro": "src/bundles/astro-cloudflare.ts",
