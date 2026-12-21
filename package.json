@@ -134,7 +134,7 @@
     "@opennextjs/cloudflare": "^1.20.17",
     "@playwright/test": "^1.65.1",
     "@semantic-release/changelog": "^8.0.0",
-    "@semantic-release/exec": "^7.1.0",
+    "@semantic-release/exec": "^8.0.0",
     "@semantic-release/git": "^11.0.1",
     "@semantic-release/github": "^13.0.0",
     "@semantic-release/npm": "^13.2.0",
