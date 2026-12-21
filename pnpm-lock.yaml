@@ -267,8 +267,8 @@ importers:
         specifier: ^11.0.1
         version: 11.0.1(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
       '@semantic-release/github':
-        specifier: ^12.0.11
-        version: 12.0.11(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
+        specifier: ^13.0.0
+        version: 13.0.0(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2))(supports-color@10.2.2)
       '@semantic-release/npm':
         specifier: ^13.2.0
         version: 13.2.0(semantic-release@26.0.2(supports-color@10.2.2))
@@ -370,8 +370,8 @@ importers:
         specifier: ^7.1.0
         version: 7.1.0(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
       '@semantic-release/github':
-        specifier: ^12.0.11
-        version: 12.0.11(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
+        specifier: ^13.0.0
+        version: 13.0.0(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2))(supports-color@10.2.2)
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.12
@@ -3054,6 +3054,12 @@ packages:
     engines: {node: ^22.14.0 || >= 24.10.0}
     peerDependencies:
       semantic-release: '>=24.1.0'
+
+  '@semantic-release/github@13.0.0':
+    resolution: {integrity: sha512-omv2rHEa3ge3J6c4pCk1sg5uJEGmyG9J+JchhomP27RJvh1QaaBGX/9ayNTgsrwPMr0MrbDdHg+yCLSkR/yL2g==}
+    engines: {node: '>=26.13'}
+    peerDependencies:
+      '@semantic-release/core': '>=1.0.0'
 
   '@semantic-release/npm@13.2.0':
     resolution: {integrity: sha512-Uz4JGafLoEGiheLKEs1orockCWP6liY9D2YnvKHYbqo9hCHAw9fuAHcU53q29SXVCtkvDhs/QVUg7Vvuyfp4Jg==}
@@ -10387,6 +10393,30 @@ snapshots:
       semantic-release: 26.0.2(supports-color@10.2.2)
       tinyglobby: 0.2.17
       undici: 8.12.3
+      url-join: 5.0.0
+    transitivePeerDependencies:
+      - kerberos
+      - supports-color
+
+  '@semantic-release/github@13.0.0(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2))(supports-color@10.2.2)':
+    dependencies:
+      '@octokit/core': 7.0.8
+      '@octokit/plugin-paginate-rest': 15.0.0(@octokit/core@7.0.8)
+      '@octokit/plugin-retry': 8.1.1(@octokit/core@7.0.8)
+      '@octokit/plugin-throttling': 11.0.5(@octokit/core@7.0.8)
+      '@semantic-release/core': 1.0.0(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
+      '@semantic-release/error': 4.0.0
+      aggregate-error: 5.0.0
+      debug: 4.4.3(supports-color@10.2.2)
+      dir-glob: 3.0.1
+      http-proxy-agent: 9.1.0(supports-color@10.2.2)
+      https-proxy-agent: 9.1.0(supports-color@10.2.2)
+      issue-parser: 7.0.2
+      lodash-es: 4.18.1
+      mime: 4.1.0
+      p-filter: 4.1.0
+      tinyglobby: 0.2.17
+      undici: 8.14.1
       url-join: 5.0.0
     transitivePeerDependencies:
       - kerberos
