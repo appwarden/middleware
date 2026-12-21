@@ -150,7 +150,7 @@
     "lint-staged": "^17.6.1",
     "next": "^16.5.2",
     "postcss": "^8.5.33",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "prettier-plugin-organize-imports": "^4.3.0",
     "semantic-release": "^26.0.2",
     "tsup": "^9.0.0",
