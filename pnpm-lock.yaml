@@ -294,7 +294,7 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       dotenv:
-        specifier: ^18.0.9
+        specifier: ^18.0.10
         version: 18.0.10
       husky:
         specifier: ^9.1.7
@@ -345,8 +345,8 @@ importers:
         specifier: ^15.1.0
         version: 15.1.0
       dotenv:
-        specifier: ^17.4.2
-        version: 17.4.2
+        specifier: ^18.0.10
+        version: 18.0.10
       ipaddr.js:
         specifier: ^2.5.0
         version: 2.5.0
