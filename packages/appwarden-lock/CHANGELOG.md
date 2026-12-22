@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.0.0](https://github.com/appwarden/middleware/compare/%40appwarden%2Flock%403.18.3...%40appwarden%2Flock%404.0.0) (2026-12-22)
+
+### Bug Fixes
+
+* **deps:** override newly flagged high-severity advisories ([cb1a81d](https://github.com/appwarden/middleware/commit/cb1a81dd10ec293af314b1b6ad70a29916add5dd)), closes [high-severity](https://github.com/hi/issues/severity)
+
 > This package was previously published as `@appwarden/middleware`. The package has been renamed
 > to `@appwarden/lock`; the older name is deprecated.
 
