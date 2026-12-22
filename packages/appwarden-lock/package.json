@@ -1,6 +1,6 @@
 {
   "name": "@appwarden/lock",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "Instantly disable all user interaction with your app deployed on Cloudflare or Vercel",
   "type": "module",
   "license": "MIT",

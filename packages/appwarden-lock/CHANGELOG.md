@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.0.1](https://github.com/appwarden/middleware/compare/%40appwarden%2Flock%404.0.0...%40appwarden%2Flock%404.0.1) (2026-12-22)
+
+### Bug Fixes
+
+* **middleware:** address Copilot review feedback ([abc7324](https://github.com/appwarden/middleware/commit/abc7324171130be61d73f3cf1b8d51b3473f5c44))
+
 # [4.0.0](https://github.com/appwarden/middleware/compare/%40appwarden%2Flock%403.18.3...%40appwarden%2Flock%404.0.0) (2026-12-22)
 
 ### Bug Fixes
