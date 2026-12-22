@@ -4,7 +4,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/appwarden/middleware.git",
+    "url": "https://github.com/appwarden/middleware.git",
     "directory": "packages/appwarden-cli"
   },
   "private": false,
@@ -33,7 +33,7 @@
     "release": "NODE_ENV=production pnpm build && semantic-release",
     "build": "pnpm build:tsup && pnpm build:generate-json-schema",
     "build:tsup": "tsup",
-    "build:generate-json-schema": "tsx ../../scripts/generate-json-schema.ts > build/domain-configuration-file.json",
+    "build:generate-json-schema": "tsx ../appwarden-lock/scripts/generate-json-schema.ts > build/domain-configuration-file.json",
     "appwarden": "node ./build/index.js",
     "check:types": "tsc --noEmit",
     "test:unit": "vitest run --config vitest.config.unit.ts"

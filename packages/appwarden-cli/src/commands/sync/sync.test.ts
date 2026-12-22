@@ -4,7 +4,7 @@ import YAML from "yaml"
 // The schema for the file this command writes, from the package that publishes it. Both live in
 // this repository, and a release of the CLI ships a JSON Schema generated from the same source,
 // so a divergence between the two is a bug in one of them, not a compatibility question.
-import { DomainConfigurationFile } from "../../../../../src/domain-configuration/schema"
+import { DomainConfigurationFile } from "../../../../../packages/appwarden-lock/src/domain-configuration/schema"
 import * as utils from "../../utils"
 import { syncCommand } from "./sync"
 

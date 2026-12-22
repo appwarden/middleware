@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "docs/**"
-      - "src/**"
+      - "packages/appwarden-lock/src/**"
 
 permissions:
   contents: write
@@ -40,7 +40,7 @@ jobs:
           event-type: skill-check
           client-payload: |
             {
-              "package": "@appwarden/middleware",
+              "package": "@appwarden/lock",
               "sha": "${{ github.sha }}",
               "changed_files": ${{ steps.changes.outputs.files }}
             }

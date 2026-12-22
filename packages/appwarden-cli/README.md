@@ -3,7 +3,7 @@
 > CLI to manage Appwarden monitors and deployments. Learn more at https://appwarden.io/docs/getting-started
 
 `appwarden` lives in the [`appwarden/middleware`](https://github.com/appwarden/middleware) repository,
-next to the [`@appwarden/middleware`](https://www.npmjs.com/package/@appwarden/middleware) package it
+next to the [`@appwarden/lock`](https://www.npmjs.com/package/@appwarden/lock) package it
 configures. It scaffolds and syncs the `.appwarden/domains/*.yml` files that the middleware reads.
 
 ## Features
@@ -121,7 +121,7 @@ Releases are automated via [semantic-release](https://semantic-release.gitbook.i
 The CLI publishes from the `appwarden/middleware` repository: its previous home, `appwarden-core`, was
 renamed after 2026-07-15, and GitHub mints an immutable OIDC subject for a renamed repository that npm's
 trusted-publisher exchange does not match ([npm/cli#9969](https://github.com/npm/cli/issues/9969)). That
-repository also releases `@appwarden/middleware` from the same branch, so the commit scope below is what
+repository also releases `@appwarden/lock` from the same branch, so the commit scope below is what
 tells the two apart.
 
 ### Commit format
@@ -137,7 +137,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) with the `appwa
 | `minor(appwarden-cli)` | Minor        | `minor(appwarden-cli): support wildcards`        |
 | `major(appwarden-cli)` | Major        | `major(appwarden-cli): drop support for Node 18` |
 
-The scope is what namespaces a commit to this CLI: only a push whose commit message carries an `appwarden-cli` scope with one of these types runs the release workflow, so an ordinary `fix:` or `feat:` commit on `main` leaves it untouched. Both semantic-release configs also ignore the other package's scope, so a `(appwarden-cli)` commit cannot bump `@appwarden/middleware` and a `(middleware)` commit cannot bump the CLI. The bump comes from the type alone, so a breaking change is released with the `major(appwarden-cli)` type. `major` is the one type that always needs a scope — a bare `major:` cannot be told apart from `major(appwarden-cli):` when the two configs analyse the branch, so `commitlint` rejects it.
+The scope is what namespaces a commit to this CLI: only a push whose commit message carries an `appwarden-cli` scope with one of these types runs the release workflow, so an ordinary `fix:` or `feat:` commit on `main` leaves it untouched. Both semantic-release configs also ignore the other package's scope, so a `(appwarden-cli)` commit cannot bump `@appwarden/lock` and a `(middleware)` commit cannot bump the CLI. The bump comes from the type alone, so a breaking change is released with the `major(appwarden-cli)` type. `major` is the one type that always needs a scope — a bare `major:` cannot be told apart from `major(appwarden-cli):` when the two configs analyse the branch, so `commitlint` rejects it.
 
 ### Release workflow
 

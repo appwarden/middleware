@@ -1,10 +1,10 @@
 // commitlint.config.js
 
-// `patch`, `minor` and `major` exist to force a release of `@appwarden/middleware`. The release
+// `patch`, `minor` and `major` exist to force a release of `@appwarden/lock`. The release
 // configs namespace the two packages by commit scope. `patch:` and `minor:` release without one —
 // `.releaserc` carries unscoped rules for them — but `major:` cannot: an unscoped `major` rule
 // would also match `major(appwarden-cli):`, and a matched `major` stops the analyzer before the
-// rule that suppresses the CLI's scope is read, so the middleware would be bumped by a CLI
+// rule that suppresses the CLI's scope is read, so @appwarden/lock would be bumped by a CLI
 // commit. The hook requires the scope instead of letting a `major:` release be silently dropped.
 const bumpTypesRequiringScope = ["major"]
 

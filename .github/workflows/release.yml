@@ -1,4 +1,4 @@
-name: 🚀 Release @appwarden/middleware
+name: 🚀 Release @appwarden/lock
 
 # `appwarden` releases from `main` on the same event, and each `.releaserc` analyses every commit
 # on the branch, so the commit scope is what tells the two apart: this package's rules ignore
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   release:
-    name: 🚀 Release @appwarden/middleware
+    name: 🚀 Release @appwarden/lock
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -71,7 +71,7 @@ jobs:
       - name: Check for dev mode exports
         run: |
           # Ensure package.json doesn't contain dev mode exports with ./build prefix
-          if grep -q '"./build' package.json; then
+          if grep -q '"./build' packages/appwarden-lock/package.json; then
             echo "Error: package.json contains './build' references"
             exit 1
           fi
@@ -107,8 +107,8 @@ jobs:
         with:
           name: sbom
           path: |
-            sbom.json
-            sbom.xml
+            packages/appwarden-lock/sbom.json
+            packages/appwarden-lock/sbom.xml
           retention-days: 90
 
       - name: Release 🚀
@@ -135,7 +135,7 @@ jobs:
 
           if [[ -n "$LATEST_TAG" ]]; then
             echo "Uploading SBOM to release $LATEST_TAG"
-            gh release upload "$LATEST_TAG" sbom.json sbom.xml --clobber
+            gh release upload "$LATEST_TAG" packages/appwarden-lock/sbom.json packages/appwarden-lock/sbom.xml --clobber
           else
             echo "No release found, skipping SBOM upload to release"
           fi

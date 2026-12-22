@@ -24,7 +24,11 @@ const require = createRequire(import.meta.url)
 // Resolved through semantic-release's own dependencies. Neither `@semantic-release/commit-analyzer`
 // nor `semver` is a dependency of this repository, but these are the exact copies the release job
 // runs with, which is the point: a preview that disagrees with the release is worse than none.
-const fromSemanticRelease = createRequire(require.resolve("semantic-release"))
+const fromSemanticRelease = createRequire(
+  require.resolve("semantic-release", {
+    paths: [pathTo("packages/appwarden-lock")],
+  }),
+)
 
 export const semver = fromSemanticRelease("semver")
 

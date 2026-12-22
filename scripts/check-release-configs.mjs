@@ -3,7 +3,7 @@
 /**
  * Checks that the two release configs load and that each one releases only its own package.
  *
- * `@appwarden/middleware` and `appwarden` both release from `main`, and each `.releaserc`
+ * `@appwarden/lock` and `appwarden` both release from `main`, and each `.releaserc`
  * analyses every commit on the branch, so the commit scope is the only thing that tells them
  * apart. Neither file is read by anything else in the pipeline: `check:types` does not read
  * them, and `semantic-release` only loads them inside the release job, after a version has
@@ -97,7 +97,7 @@ function checkTagPlugin(config, path) {
   }
 }
 
-// `@appwarden/middleware` releases from `main` too, so every one of its rules has to ignore the
+// `@appwarden/lock` releases from `main` too, so every one of its rules has to ignore the
 // CLI's scope. A rule without a scope still matching is why `patch`/`minor` carry a second,
 // unscoped rule — see the ordering note below — and `major` cannot: an unscoped `major` rule
 // would also match `major(appwarden-cli):` and stop the analysis before the suppression is read.
@@ -175,7 +175,7 @@ function checkChangelogTitle(config, configPath) {
   }
 }
 
-const middlewarePath = pathTo(".releaserc")
+const middlewarePath = pathTo("packages/appwarden-lock/.releaserc")
 const cliPath = pathTo("packages/appwarden-cli/.releaserc")
 
 const middlewareName = shown(middlewarePath)

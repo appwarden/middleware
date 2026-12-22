@@ -20,7 +20,7 @@ permissions:
   id-token: write # the OIDC token trusted publishing exchanges for a registry token
 
 # A push to `main` is not necessarily about the CLI: this repository also releases
-# `@appwarden/middleware` from the same branch. GitHub cannot filter `on.push` by commit message,
+# `@appwarden/lock` from the same branch. GitHub cannot filter `on.push` by commit message,
 # so this job reads the pushed commits and the release below is skipped unless one of them
 # namespaces itself to the CLI. Both `.releaserc` files also ignore the other package's scope,
 # which is what stops a `(appwarden-cli)` commit bumping the middleware and a `(middleware)`

@@ -101,7 +101,10 @@ const summaryOf = (subject) =>
   subject.replace(/^[\w-]+(?:\([^)]*\))?!?:\s*/, "").trim() || subject
 
 const PACKAGES = [
-  { name: "@appwarden/middleware", configPath: pathTo(".releaserc") },
+  {
+    name: "@appwarden/lock",
+    configPath: pathTo("packages/appwarden-lock/.releaserc"),
+  },
   {
     name: "appwarden",
     configPath: pathTo("packages/appwarden-cli/.releaserc"),
