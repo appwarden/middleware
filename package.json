@@ -1,169 +1,44 @@
 {
-  "name": "@appwarden/middleware",
-  "version": "3.18.3",
-  "description": "Instantly disable all user interaction with your app deployed on Cloudflare or Vercel",
+  "name": "appwarden-repository",
+  "private": true,
   "type": "module",
+  "description": "Monorepo for the @appwarden/lock package and appwarden CLI",
   "license": "MIT",
-  "author": "Appwarden <support@appwarden.io>",
-  "homepage": "https://appwarden.io/docs",
-  "bugs": {
-    "url": "https://github.com/appwarden/middleware/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/appwarden/middleware.git"
-  },
-  "keywords": [
-    "appwarden",
-    "nextjs",
-    "remixjs",
-    "cloudflare",
-    "web3",
-    "monitoring",
-    "cli",
-    "tanstack-intent"
-  ],
-  "main": "./index.js",
-  "types": "./index.d.ts",
-  "bin": {
-    "appwarden-link": "./scripts/appwarden-link.cjs"
-  },
-  "exports": {
-    ".": {
-      "types": "./index.d.ts",
-      "default": "./index.js"
-    },
-    "./vercel": {
-      "types": "./vercel.d.ts",
-      "default": "./vercel.js"
-    },
-    "./domain-configuration": {
-      "types": "./domain-configuration.d.ts",
-      "default": "./domain-configuration.js"
-    },
-    "./cloudflare": {
-      "types": "./cloudflare.d.ts",
-      "default": "./cloudflare.js"
-    },
-    "./cloudflare/astro": {
-      "types": "./cloudflare/astro.d.ts",
-      "default": "./cloudflare/astro.js"
-    },
-    "./cloudflare/react-router": {
-      "types": "./cloudflare/react-router.d.ts",
-      "default": "./cloudflare/react-router.js"
-    },
-    "./cloudflare/tanstack-start": {
-      "types": "./cloudflare/tanstack-start.d.ts",
-      "default": "./cloudflare/tanstack-start.js"
-    },
-    "./cloudflare/nextjs": {
-      "types": "./cloudflare/nextjs.d.ts",
-      "default": "./cloudflare/nextjs.js"
-    }
-  },
   "packageManager": "pnpm@12.11.2+sha512.25a51652a196785af5f28bda6dfe8dc582ebefa4ac1d180221ce1390231c5fb76637822ea4b6e4633ce74acdcb0a77f725af11bad38177fdeddaee818a955cb9",
   "engines": {
     "node": ">=22.23.4"
   },
   "scripts": {
     "prepare": "node scripts/prepare-semantic-release.cjs && husky",
-    "dev": "node scripts/dev-mode-package.cjs && pnpm build --watch",
-    "dev:exit": "node scripts/exit-dev-mode-package.cjs",
-    "deploy:staging": "pnpm build && wrangler deploy -e staging",
-    "release": "NODE_ENV=production pnpm build && node scripts/prepare-package.cjs && semantic-release",
-    "build": "tsup",
-    "check:types": "wrangler types && tsc --noEmit && tsc -p tsconfig.scripts.json",
-    "check:prettier": "prettier --check .",
+    "dev": "pnpm --filter @appwarden/lock dev",
+    "dev:exit": "pnpm --filter @appwarden/lock dev:exit",
+    "deploy:staging": "pnpm --filter @appwarden/lock deploy:staging",
+    "release": "pnpm --filter @appwarden/lock release",
+    "build": "pnpm --filter @appwarden/lock build",
+    "check:types": "pnpm --filter @appwarden/lock check:types",
     "check:release-config": "node scripts/check-release-configs.mjs",
-    "check:ci": "pnpm check:release-config && pnpm check:types && pnpm check:prettier && pnpm build",
-    "test": "vitest --run",
-    "test:e2e": "playwright test",
-    "test:vercel": "vitest --run -c vitest.node.config.ts",
-    "test:coverage": "vitest --coverage",
-    "coverage:badge": "node scripts/generate-coverage-badge.cjs",
-    "sbom:generate": "cdxgen -o sbom.json -t js --spec-version 1.6 . && cdxgen -o sbom.xml -t js --spec-version 1.6 --output-format xml .",
-    "prepack": "pnpm build",
-    "commitlint": "commitlint --edit",
-    "intent:scaffold": "intent scaffold",
-    "intent:validate": "intent validate",
-    "intent:stale": "intent stale",
-    "intent:setup-ci": "intent setup-github-actions"
-  },
-  "dependencies": {
-    "@upstash/redis": "^1.41.1",
-    "@vercel/edge-config": "^1.5.1",
-    "acorn": "^8.19.2",
-    "zod": "^4.6.7"
-  },
-  "peerDependencies": {
-    "@astrojs/cloudflare": ">=11.0.0",
-    "@opennextjs/cloudflare": ">=1.16.6",
-    "@tanstack/start": "^1.120.20",
-    "@vercel/functions": ">=1.0.0",
-    "astro": ">=4.0.0",
-    "next": ">=14"
-  },
-  "peerDependenciesMeta": {
-    "astro": {
-      "optional": true
-    },
-    "@astrojs/cloudflare": {
-      "optional": true
-    },
-    "next": {
-      "optional": true
-    },
-    "@opennextjs/cloudflare": {
-      "optional": true
-    },
-    "@tanstack/start": {
-      "optional": true
-    },
-    "@vercel/functions": {
-      "optional": true
-    }
-  },
-  "devDependencies": {
-    "@amanda-mitchell/semantic-release-npm-multiple": "^3.17.0",
-    "@astrojs/cloudflare": "^14.4.8",
-    "@cloudflare/vitest-pool-workers": "^0.23.0",
-    "@commitlint/cli": "^21.3.0",
-    "@commitlint/config-conventional": "^21.3.0",
-    "@cyclonedx/cdxgen": "^12.9.2",
-    "@opennextjs/cloudflare": "^1.20.17",
-    "@playwright/test": "^1.65.1",
-    "@semantic-release/changelog": "^7.0.0",
-    "@semantic-release/exec": "^7.1.0",
-    "@semantic-release/git": "^11.0.1",
-    "@semantic-release/github": "^12.0.11",
-    "@semantic-release/npm": "^13.2.0",
-    "@tanstack/intent": "^0.5.7",
-    "@tanstack/start": "^1.120.20",
-    "@types/node": "^26.6.12",
-    "@vercel/functions": "^3.11.3",
-    "@vitest/coverage-istanbul": "^4.1.12",
-    "astro": "^7.4.12",
-    "cheerio": "^1.2.0",
-    "dotenv": "^18.0.9",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.6.1",
-    "next": "^16.5.1",
-    "postcss": "^8.5.33",
-    "prettier": "^3.10.1",
-    "prettier-plugin-organize-imports": "^4.3.0",
-    "semantic-release": "^26.0.2",
-    "tsup": "^9.0.0",
-    "typescript": "^5.9.3",
-    "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "^4.1.12",
-    "wrangler": "^4.164.0",
-    "yaml": "^2.9.1"
+    "check:prettier": "prettier --check .",
+    "check:ci": "pnpm check:release-config && pnpm check:prettier && pnpm --filter @appwarden/lock check:ci",
+    "test": "pnpm --filter @appwarden/lock test",
+    "test:e2e": "pnpm --filter @appwarden/lock test:e2e",
+    "test:vercel": "pnpm --filter @appwarden/lock test:vercel",
+    "test:coverage": "pnpm --filter @appwarden/lock test:coverage",
+    "coverage:badge": "pnpm --filter @appwarden/lock coverage:badge",
+    "sbom:generate": "pnpm --filter @appwarden/lock sbom:generate",
+    "commitlint": "commitlint --edit"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,json,md,yml,yaml}": [
       "prettier --write"
     ]
   },
-  "sideEffects": false
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.1",
+    "prettier": "^3.10.1",
+    "prettier-plugin-organize-imports": "^4.3.0",
+    "yaml": "^2.9.1"
+  }
 }

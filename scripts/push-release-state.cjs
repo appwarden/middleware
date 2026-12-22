@@ -14,7 +14,7 @@
  *
  * Usage: node scripts/push-release-state.cjs <version> [package-dir]
  * `package-dir` is relative to the repository root and defaults to it, so the
- * same script serves both the middleware and `packages/appwarden-cli`.
+ * same script serves both `packages/appwarden-lock` and `packages/appwarden-cli`.
  */
 
 const { execFileSync } = require("node:child_process")

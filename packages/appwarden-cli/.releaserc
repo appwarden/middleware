@@ -44,7 +44,7 @@
       ],
       # The release this creates is what creates the `appwarden@<version>` tag: semantic-release
       # core does not tag on its own, and the tag is both what `--version` history is read from
-      # and what keeps this package's releases separate from `@appwarden/middleware`'s. Without
+      # and what keeps this package's releases separate from `@appwarden/lock`'s. Without
       # it the second release would recompute the same version from the same stale tag and npm
       # would reject the republish. It runs after npm so a failed publish leaves nothing tagged.
       "@semantic-release/github",

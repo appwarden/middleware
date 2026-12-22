@@ -57,7 +57,7 @@ jobs:
 
       - name: Create PR for updated README with coverage badge
         run: |
-          if [[ -n $(git status --porcelain README.md) ]]; then
+          if [[ -n $(git status --porcelain packages/appwarden-lock/README.md) ]]; then
             EXISTING_PR=$(gh pr list --base main --label "documentation" --search "update coverage badge" --state open --json number --jq '.[0].number')
 
             if [[ -n "$EXISTING_PR" ]]; then
@@ -71,7 +71,7 @@ jobs:
             BRANCH_NAME="update-coverage-badge-$(date +%Y%m%d%H%M%S)"
             git checkout -b $BRANCH_NAME
 
-            git add README.md
+            git add packages/appwarden-lock/README.md
             git commit -m "docs: update coverage badge [skip ci]"
 
             gh repo set-default "${{ github.repository }}"
@@ -84,7 +84,7 @@ jobs:
               --body "Automatically generated PR to update the coverage badge in README.md" \
               --label "documentation"
           else
-            echo "No changes to README.md, skipping PR creation"
+            echo "No changes to packages/appwarden-lock/README.md, skipping PR creation"
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

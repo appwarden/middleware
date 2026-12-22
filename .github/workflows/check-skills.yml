@@ -10,16 +10,16 @@
 # intent-workflow-version: 3
 #
 # Template variables (replaced by `intent setup`):
-#   @appwarden/middleware — e.g. @tanstack/query or my-workspace workspace
+#   @appwarden/lock — e.g. @tanstack/query or my-workspace workspace
 
 name: Check Skills
 
 on:
   pull_request:
     paths:
-      - "skills/**"
+      - "packages/appwarden-lock/skills/**"
       - "**/skills/**"
-      - "_artifacts/**"
+      - "packages/appwarden-lock/skills/_artifacts/**"
       - "**/_artifacts/**"
   release:
     types: [published]
@@ -72,7 +72,7 @@ jobs:
       - name: Check skills
         id: stale
         run: |
-          intent stale --github-review --package-label "@appwarden/middleware"
+          intent stale --github-review --package-label "@appwarden/lock"
 
       - name: Open or update review PR
         if: steps.stale.outputs.has_review == 'true'
