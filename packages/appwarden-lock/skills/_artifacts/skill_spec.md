@@ -1,6 +1,6 @@
 # @appwarden/lock — Skill Spec
 
-@appwarden/lock provides edge middleware for Cloudflare and Vercel that can instantly disable user interaction with a site by routing traffic to a lock page and enforcing CSP. It focuses on safe quarantine flows and configuration for Cloudflare adapters, standalone middleware, and Vercel Routing Middleware. This spec targets version 3.17.16 and incorporates setup notes, bug reports, source-level validation rules, and the official Appwarden integration and onboarding guides.
+@appwarden/lock provides edge middleware for Cloudflare and Vercel that can instantly disable user interaction with a site by routing traffic to a lock page and enforcing CSP. It focuses on safe quarantine flows and configuration for Cloudflare adapters, standalone middleware, and Vercel Routing Middleware. This spec targets version 4.0.0 and incorporates setup notes, bug reports, source-level validation rules, and the official Appwarden integration and onboarding guides.
 
 ## Domains
 
@@ -140,7 +140,7 @@
 
 | #   | Mistake                                                               | Priority | Source                                                | Cross-skill? |
 | --- | --------------------------------------------------------------------- | -------- | ----------------------------------------------------- | ------------ |
-| 1   | Running /quarantine test                                              | CRITICAL | discord-commands.mdx, slack-commands.mdx              | —            |
+| 1   | Running /lock test                                                    | CRITICAL | discord-commands.mdx, slack-commands.mdx              | —            |
 | 2   | Passing a domain argument to the Discord command                      | CRITICAL | discord-commands.mdx, quarantine-your-domain.mdx      | —            |
 | 3   | Running /incident test                                                | CRITICAL | discord-commands.mdx, verify-setup.mdx                | —            |
 | 4   | Forgetting to unlock after a staging test                             | HIGH     | quarantine-your-domain.mdx                            | —            |
@@ -152,7 +152,7 @@
 
 | #   | Mistake                                                           | Priority | Source                                                                   | Cross-skill? |
 | --- | ----------------------------------------------------------------- | -------- | ------------------------------------------------------------------------ | ------------ |
-| 1   | Expecting /quarantine test to exist                               | CRITICAL | verify-setup.mdx, discord-commands.mdx                                   | —            |
+| 1   | Expecting /lock test to exist                                     | CRITICAL | verify-setup.mdx, discord-commands.mdx                                   | —            |
 | 2   | Expecting /incident test to exist                                 | CRITICAL | verify-setup.mdx, incident-management.mdx                                | —            |
 | 3   | Switching debug to false before confirming the heartbeat is clean | MEDIUM   | README                                                                   | —            |
 | 4   | Not inspecting build and deploy logs for appwarden-link errors    | MEDIUM   | README, cloudflare-middleware-integration.mdx                            | —            |

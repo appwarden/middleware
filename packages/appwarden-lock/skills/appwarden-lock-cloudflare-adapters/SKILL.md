@@ -5,7 +5,7 @@ description: >
 metadata:
   type: framework
   library: "@appwarden/lock"
-  library_version: "3.17.16"
+  library_version: "4.0.0"
 requires:
   - "appwarden-lock-get-started"
 sources:

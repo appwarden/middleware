@@ -1,11 +1,11 @@
 ---
 name: appwarden-lock-quarantine
 description: >
-  Quarantine, test, and unlock an Appwarden domain from Discord, Slack, or the dashboard, and validate the behavior end-to-end. Covers the required permissions, the /quarantine lock and unlock commands and their domain picker, the dashboard Test control and /_appwarden/test, incident simulation, /_appwarden/heartbeat, and safe unlock. Load this skill when a user is rehearsing or running a real quarantine flow.
+  Quarantine, test, and unlock an Appwarden domain from Discord, Slack, or the dashboard, and validate the behavior end-to-end. Covers the required permissions, the /lock on and /lock off commands and their domain picker, the dashboard Test control and /_appwarden/test, incident simulation, /_appwarden/heartbeat, and safe unlock. Load this skill when a user is rehearsing or running a real quarantine flow.
 metadata:
   type: lifecycle
   library: "@appwarden/lock"
-  library_version: "3.17.16"
+  library_version: "4.0.0"
 requires: []
 sources:
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/quarantine-your-domain.mdx"
@@ -31,15 +31,15 @@ Before running quarantine commands, confirm:
 
 ## Core Patterns
 
-### Commands come in two formats
+### Lock commands work the same way on both platforms
 
-Every quarantine command exists in a Discord form and a Slack form. They are not interchangeable: a workspace connected through Slack does not answer Discord syntax, and the reverse.
+The `/lock on` and `/lock off` commands use the same syntax in Discord and Slack. Other commands differ between the two platforms, such as `/help` in Discord and `/appwarden-help` in Slack.
 
-| Action | Discord              | Slack                          |
-| ------ | -------------------- | ------------------------------ |
-| Lock   | `/quarantine lock`   | `/appwarden-quarantine lock`   |
-| Unlock | `/quarantine unlock` | `/appwarden-quarantine unlock` |
-| Help   | `/help`              | `/appwarden-help`              |
+| Action | Discord     | Slack             |
+| ------ | ----------- | ----------------- |
+| Lock   | `/lock on`  | `/lock on`        |
+| Unlock | `/lock off` | `/lock off`       |
+| Help   | `/help`     | `/appwarden-help` |
 
 The two platforms also differ in how the domain is chosen. Discord always answers with a picker. Slack accepts the domain inline and falls back to a picker when it is omitted.
 
@@ -53,14 +53,14 @@ Dashboard permissions and chat permissions are two separate gates. Both must pas
 ### Quarantine a domain
 
 ```text
-Discord: /quarantine lock
-Slack:   /appwarden-quarantine lock
+Discord: /lock on
+Slack:   /lock on
 ```
 
 Discord takes no `domain` argument: the command answers with a **domain picker**, and you select the domain from the menu that appears. Slack accepts the domain inline, and shows a select menu when it is omitted:
 
 ```text
-Slack: /appwarden-quarantine lock example.com
+Slack: /lock on example.com
 ```
 
 Appwarden replies with a confirmation message, and the domain is quarantined a few seconds later. Changes may take up to 30 seconds to propagate, so refresh if the lock page does not appear immediately.
@@ -70,11 +70,11 @@ Confirm the lock page appears at `https://example.com`.
 ### Unlock a domain
 
 ```text
-Discord: /quarantine unlock
-Slack:   /appwarden-quarantine unlock
+Discord: /lock off
+Slack:   /lock off
 ```
 
-Select the domain from the picker (Discord), or name it inline (Slack: `/appwarden-quarantine unlock example.com`), then confirm normal traffic resumes.
+Select the domain from the picker (Discord), or name it inline (Slack: `/lock off example.com`), then confirm normal traffic resumes.
 
 ### Test a lock without locking the site
 
@@ -84,7 +84,7 @@ Testing is a **dashboard** control, not a chat command.
 2. Open the dropdown next to the lock/unlock button and choose **Test**.
 3. Confirm the dialog.
 
-Only `https://example.com/_appwarden/test` shows the lock page — the rest of the site keeps serving normally. The test ends on its own after 5 minutes, or choose **Test** again to end it early. No `/quarantine test` command exists.
+Only `https://example.com/_appwarden/test` shows the lock page — the rest of the site keeps serving normally. The test ends on its own after 5 minutes, or choose **Test** again to end it early. No `/lock test` command exists.
 
 ### Simulate an incident
 
@@ -110,12 +110,12 @@ A healthy response carries `status: "ok"` and an empty `configErrors` array. The
 
 ## Common Mistakes
 
-### CRITICAL Running /quarantine test
+### CRITICAL Running /lock test
 
 Wrong:
 
 ```text
-Discord: /quarantine test domain:example.com
+Discord: /lock test domain:example.com
 ```
 
 Correct:
@@ -125,24 +125,24 @@ Dashboard > domain card > dropdown > Test
 Then open https://example.com/_appwarden/test
 ```
 
-`/quarantine` has exactly two subcommands, `lock` and `unlock`. There is no `test` subcommand on Discord or Slack. The test lock is a dashboard action.
+`/lock` has exactly two subcommands, `on` and `off`. There is no `test` subcommand on Discord or Slack. The test lock is a dashboard action.
 
 ### CRITICAL Passing a domain argument to the Discord command
 
 Wrong:
 
 ```text
-Discord: /quarantine lock domain:example.com
+Discord: /lock on domain:example.com
 ```
 
 Correct:
 
 ```text
-Discord: /quarantine lock
+Discord: /lock on
 Then select example.com from the domain picker
 ```
 
-The Discord command declares no `domain` option. The domain is chosen from the select menu the command answers with, which also shows each domain's verification and lock state. Slack is the opposite: `/appwarden-quarantine lock example.com` is valid there, and omitting the domain opens the same kind of menu.
+The Discord command declares no `domain` option. The domain is chosen from the select menu the command answers with, which also shows each domain's verification and lock state. Slack is the opposite: `/lock on example.com` is valid there, and omitting the domain opens the same kind of menu.
 
 ### HIGH Running /incident test
 
@@ -165,13 +165,13 @@ Dashboard > Incidents > test.appwarden.io > Run test incident
 Wrong:
 
 ```text
-// Run /quarantine lock, verify, then stop
+// Run /lock on, verify, then stop
 ```
 
 Correct:
 
 ```text
-// Run /quarantine lock, verify, then /quarantine unlock
+// Run /lock on, verify, then /lock off
 ```
 
 A real lock stays in place until it is explicitly unlocked, blocking real users. Only the dashboard **Test** control expires on its own, after 5 minutes.
@@ -213,7 +213,7 @@ The heartbeat endpoint exposes `configErrors` and confirms the middleware is run
 Wrong:
 
 ```text
-// Issue /quarantine lock right after deploying, before the first heartbeat lands
+// Issue /lock on right after deploying, before the first heartbeat lands
 ```
 
 Correct:

@@ -5,7 +5,7 @@ description: >
 metadata:
   type: lifecycle
   library: "@appwarden/lock"
-  library_version: "3.17.16"
+  library_version: "4.0.0"
 requires: []
 sources:
   - "appwarden/middleware:packages/appwarden-lock/README.md"

@@ -5,7 +5,7 @@ description: >
 metadata:
   type: lifecycle
   library: "@appwarden/lock"
-  library_version: "3.17.16"
+  library_version: "4.0.0"
 sources:
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/getting-started/verify-setup.mdx"
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/knowledgebase/verifying-your-domain.mdx"
@@ -39,7 +39,7 @@ curl https://example.com/_appwarden/heartbeat
   - Find the Domain Verification card.
   - Confirm the domain shows a green checkmark rather than an orange pulsing pending indicator.
 
-- [ ] Locking with `/quarantine lock` (Discord) or `/appwarden-quarantine lock` (Slack) serves the lock page at the configured slug.
+- [ ] Locking with `/lock on` in Discord or Slack serves the lock page at the configured slug.
 - [ ] Unlocking restores normal traffic.
 - [ ] The dashboard **Test** control serves the lock page at `https://example.com/_appwarden/test` while the rest of the site keeps serving.
 - [ ] Incident simulation posts an incident message and thread to your Discord or Slack channel.
@@ -52,15 +52,15 @@ curl https://example.com/_appwarden/heartbeat
 ### Verify a lock and unlock
 
 ```text
-Discord: /quarantine lock        then select the domain from the picker
-Slack:   /appwarden-quarantine lock example.com
+Discord: /lock on        then select the domain from the picker
+Slack:   /lock on example.com
 ```
 
 Confirm the lock page appears, then unlock:
 
 ```text
-Discord: /quarantine unlock      then select the domain from the picker
-Slack:   /appwarden-quarantine unlock example.com
+Discord: /lock off      then select the domain from the picker
+Slack:   /lock off example.com
 ```
 
 Changes may take up to 30 seconds to propagate. Both commands refuse a domain that is not yet verified.
@@ -126,12 +126,12 @@ To block API traffic during an incident, add the paths to `api.basePaths`; to ke
 
 ## Common Mistakes
 
-### CRITICAL Expecting /quarantine test to exist
+### CRITICAL Expecting /lock test to exist
 
 Wrong:
 
 ```text
-Discord: /quarantine test domain:example.com
+Discord: /lock test domain:example.com
 ```
 
 Correct:
@@ -141,7 +141,7 @@ Dashboard > domain card > dropdown > Test
 Then open https://example.com/_appwarden/test
 ```
 
-`/quarantine` has two subcommands, `lock` and `unlock`. Testing is a dashboard control, and it only locks the `/_appwarden/test` route.
+`/lock` has two subcommands, `on` and `off`. Testing is a dashboard control, and it only locks the `/_appwarden/test` route.
 
 ### CRITICAL Expecting /incident test to exist
 

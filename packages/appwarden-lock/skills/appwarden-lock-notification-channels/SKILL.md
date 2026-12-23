@@ -5,7 +5,7 @@ description: >
 metadata:
   type: core
   library: "@appwarden/lock"
-  library_version: "3.17.16"
+  library_version: "4.0.0"
 sources:
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/notifications.mdx"
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/integrations/notification-webhooks.mdx"
