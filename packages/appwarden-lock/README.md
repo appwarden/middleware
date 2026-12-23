@@ -28,7 +28,7 @@ that keep one package's commits from bumping the other. See
 
 ## Core Features
 
-- **Discord Integration**: Quarantine your website via Discord commands (`/quarantine [un]lock`)
+- **Discord Integration**: Quarantine your website via Discord commands (`/lock on` / `/lock off`)
 - **Instant Quarantine**: Immediately redirects all visitors to a lock page when activated to stop in progress attacks.
 - **Nonce-based Content Security Policy (See [Feature Compatibility](#feature-compatibility))**: Deploy a nonce-based Content Security Policy (CSP) using HTML rewriting on Cloudflare where supported.
 - **Minimal Runtime Overhead**: Negligible performance impact by using `event.waitUntil` for status checks
