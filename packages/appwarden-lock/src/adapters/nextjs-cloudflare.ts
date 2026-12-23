@@ -141,7 +141,7 @@ export type NextJsMiddlewareFunction = (
  * @example
  * ```typescript
  * // middleware.ts (or proxy.ts for Next.js 16+)
- * import { createAppwardenMiddleware } from "@appwarden/lock/opennext-cloudflare"
+ * import { createAppwardenMiddleware } from "@appwarden/lock/cloudflare/nextjs"
  *
  * export const config = {
  *   matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
