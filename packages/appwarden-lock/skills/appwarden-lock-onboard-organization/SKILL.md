@@ -5,7 +5,7 @@ description: >
 metadata:
   type: lifecycle
   library: "@appwarden/lock"
-  library_version: "3.17.16"
+  library_version: "4.0.1"
 sources:
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/getting-started/organization-onboarding.mdx"
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/roles-and-permissions.mdx"
@@ -34,7 +34,7 @@ Then complete the four onboarding steps:
 
 ### Step 1: Connect Discord or Slack
 
-Pick one platform. Both receive incident alerts and accept quarantine commands; the command syntax differs.
+Pick one platform. Both receive incident alerts and accept `/lock on` / `/lock off` quarantine commands; the remaining commands use different syntax on each platform.
 
 Add the bot from your organization's **Settings → Integrations** in the Appwarden dashboard, not from the Discord or Slack app directory.
 
@@ -52,14 +52,14 @@ The setup command can also be re-run later to move Appwarden to a different chan
 
 #### Configure Discord command permissions for non-administrators
 
-By default only Server Administrators can use Appwarden commands. To let a security team run `/quarantine` commands:
+By default only Server Administrators can use Appwarden commands. To let a security team run `/lock` commands:
 
 1. In Discord, open Server Settings > Integrations > Appwarden.
 2. For each Appwarden command, add the `@security` role (or equivalent) under "Roles and Members".
 
 ```text
-/quarantine lock
-/quarantine unlock
+/lock on
+/lock off
 ```
 
 Neither command takes a domain argument — each answers with a domain picker. Only these two subcommands exist.
@@ -155,13 +155,13 @@ Appwarden only needs to read and write the domain configuration repository. Gran
 Wrong:
 
 ```text
-// Only Server Administrators can run /quarantine
+// Only Server Administrators can run /lock
 ```
 
 Correct:
 
 ```text
-Discord Server Settings > Integrations > Appwarden > /quarantine > add @security role
+Discord Server Settings > Integrations > Appwarden > /lock > add @security role
 ```
 
 If the incident-response team does not have Administrator privileges, they cannot lock or unlock domains until the command permissions are explicitly granted.

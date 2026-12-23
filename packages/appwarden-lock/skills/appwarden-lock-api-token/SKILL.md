@@ -5,7 +5,7 @@ description: >
 metadata:
   type: core
   library: "@appwarden/lock"
-  library_version: "3.17.16"
+  library_version: "4.0.1"
 sources:
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/api-token-management.mdx"
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/roles-and-permissions.mdx"
@@ -50,7 +50,7 @@ Set `--env` if using [Cloudflare wrangler environments](https://developers.cloud
 For CI/CD, use `cloudflare/wrangler-action` with the `secrets` input:
 
 ```yaml
-- uses: cloudflare/wrangler-action@v4.0.0
+- uses: cloudflare/wrangler-action@v4.0.1
   with:
     apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     environment: production
