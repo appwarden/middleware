@@ -5,7 +5,7 @@ description: >
 metadata:
   type: lifecycle
   library: "@appwarden/lock"
-  library_version: "4.0.0"
+  library_version: "4.0.1"
 requires: []
 sources:
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/quarantine-your-domain.mdx"

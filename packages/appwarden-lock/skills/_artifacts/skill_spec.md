@@ -1,6 +1,6 @@
 # @appwarden/lock — Skill Spec
 
-@appwarden/lock provides edge middleware for Cloudflare and Vercel that can instantly disable user interaction with a site by routing traffic to a lock page and enforcing CSP. It focuses on safe quarantine flows and configuration for Cloudflare adapters, standalone middleware, and Vercel Routing Middleware. This spec targets version 4.0.0 and incorporates setup notes, bug reports, source-level validation rules, and the official Appwarden integration and onboarding guides.
+@appwarden/lock provides edge middleware for Cloudflare and Vercel that can instantly disable user interaction with a site by routing traffic to a lock page and enforcing CSP. It focuses on safe quarantine flows and configuration for Cloudflare adapters, standalone middleware, and Vercel Routing Middleware. This spec targets version 4.0.1 and incorporates setup notes, bug reports, source-level validation rules, and the official Appwarden integration and onboarding guides.
 
 ## Domains
 

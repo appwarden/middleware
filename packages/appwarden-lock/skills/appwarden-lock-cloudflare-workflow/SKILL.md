@@ -5,7 +5,7 @@ description: >
 metadata:
   type: framework
   library: "@appwarden/lock"
-  library_version: "4.0.0"
+  library_version: "4.0.1"
 requires:
   - "appwarden-lock-get-started"
 sources:
@@ -98,7 +98,7 @@ jobs:
 
       # This deploys the Appwarden middleware to Cloudflare
       - name: Deploy to Cloudflare
-        uses: cloudflare/wrangler-action@v4.0.0
+        uses: cloudflare/wrangler-action@v4.0.1
         env:
           APPWARDEN_API_TOKEN: ${{ env.APPWARDEN_API_TOKEN }}
         with:
@@ -318,7 +318,7 @@ Wrong:
 Correct:
 
 ```yaml
-- uses: cloudflare/wrangler-action@v4.0.0
+- uses: cloudflare/wrangler-action@v4.0.1
   env:
     APPWARDEN_API_TOKEN: ${{ env.APPWARDEN_API_TOKEN }}
   with:

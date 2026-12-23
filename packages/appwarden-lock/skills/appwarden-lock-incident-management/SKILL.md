@@ -5,7 +5,7 @@ description: >
 metadata:
   type: lifecycle
   library: "@appwarden/lock"
-  library_version: "4.0.0"
+  library_version: "4.0.1"
 sources:
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/incident-management.mdx"
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/integrations/pagerduty-integration.mdx"

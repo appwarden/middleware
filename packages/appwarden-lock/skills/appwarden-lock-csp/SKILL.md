@@ -5,7 +5,7 @@ description: >
 metadata:
   type: core
   library: "@appwarden/lock"
-  library_version: "4.0.0"
+  library_version: "4.0.1"
 sources:
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/managing-content-security-policy.mdx"
   - "appwarden/appwarden-core:websites/appwarden-io/docs/src/content/docs/docs/guides/domain-configuration-management.mdx"
