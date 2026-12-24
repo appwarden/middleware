@@ -320,7 +320,7 @@ importers:
         version: 3.17.0(semantic-release@26.0.2(supports-color@10.2.2))
       '@astrojs/cloudflare':
         specifier: ^14.4.8
-        version: 14.4.11(@types/node@26.6.12)(astro@7.5.1(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(workerd@1.20261208.1)(wrangler@4.173.1(@types/node@26.6.12)(vitest@4.1.12))(yaml@2.9.1)
+        version: 14.4.11(@types/node@26.6.12)(astro@7.5.1(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(workerd@1.20261208.1)(wrangler@4.173.1(@types/node@26.6.12)(vitest@4.1.12))(yaml@2.9.1)
       '@cloudflare/vitest-pool-workers':
         specifier: ^0.23.0
         version: 0.23.0(@cloudflare/workers-types@5.20261208.1)(@types/node@26.6.12)(@vitest/runner@4.1.12)(@vitest/snapshot@4.1.12)(vitest@4.1.12)
@@ -353,19 +353,19 @@ importers:
         version: 0.5.7
       '@tanstack/start':
         specifier: ^1.120.20
-        version: 1.120.20(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(crossws@0.3.5)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(yaml@2.9.1)
+        version: 1.120.20(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(crossws@0.3.5)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(yaml@2.9.1)
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
       '@vercel/functions':
-        specifier: ^3.11.3
-        version: 3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2)
+        specifier: ^4.0.7
+        version: 4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2)
       '@vitest/coverage-istanbul':
         specifier: ^4.1.12
         version: 4.1.12(supports-color@10.2.2)(vitest@4.1.12)
       astro:
         specifier: ^7.4.12
-        version: 7.5.1(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
+        version: 7.5.1(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
       cheerio:
         specifier: ^1.2.0
         version: 1.2.0
@@ -3539,12 +3539,12 @@ packages:
   '@upstash/redis@1.41.1':
     resolution: {integrity: sha512-HT5ixMRbylOM058GETYbh1DKV0Q5qL5bRf7YpOzpp3VR2YZNoYqsWznPvFWNFQEBTPcGANWoCDvA1+M2f6ub4w==}
 
-  '@vercel/cli-config@0.5.0':
-    resolution: {integrity: sha512-ERn+yBAmw/SpMRZnA1CAIUxG2RfA+KbQqLtN41AltXxZSyTDVHfXoZprmXrCVIEQmYdWOQ7grmfyESTAS+K7yA==}
+  '@vercel/cli-config@0.6.3':
+    resolution: {integrity: sha512-dnXAmYu1qQwAorYnPvD/8A1RwAabbwBlbd1PZv/xwuc/NG1k95DecHoQG/3VT0IMiPNuD00Y0IafNwPUGzWw7w==}
 
-  '@vercel/cli-exec@1.1.0':
-    resolution: {integrity: sha512-g7i9LUiBddzrXTi26DzMMbqcFGsKT++2f4ju+JjCVdpMFzVQz/K2eoossmvq0Ca7KryE4hpHcSAE2vY8fWct5Q==}
-    engines: {node: '>= 18'}
+  '@vercel/cli-exec@2.0.4':
+    resolution: {integrity: sha512-Fxduw9HQo3egHqXGwLKhHLFJDFpAyAqaCRVMo8X5iCqgeMvX6YUYVhXz9pelvGlnFi/izO0x8Bh8NyvBt3/qDw==}
+    engines: {node: '>= 22'}
 
   '@vercel/edge-config@1.5.1':
     resolution: {integrity: sha512-eawv5LKqEk+KL9lw+lzExpPELE8B1DdvWhpswtSr5nkUujH4nOLq89fY565uWp5z70XzTnfx6E08KIVmgOwSjg==}
@@ -3559,9 +3559,9 @@ packages:
       next:
         optional: true
 
-  '@vercel/functions@3.13.0':
-    resolution: {integrity: sha512-Hp0vWFhFGyOPQxtbXFeFIaE1YfY3VBgUD8M5rANGlNF6+E1JuED3nzir56mSWccyTbI8xXOSkp78WTHd3Ds3gg==}
-    engines: {node: '>= 20'}
+  '@vercel/functions@4.0.7':
+    resolution: {integrity: sha512-Awj4HK0skKRqzhjaAbLFrPOvqhNXAdb6UARXLiu6mc9EVON62macRlgUrNthF6bUgxi7XdbjVNLo3llHi6OFhg==}
+    engines: {node: '>= 22'}
     peerDependencies:
       '@aws-sdk/credential-provider-web-identity': '*'
       ws: '>=8.23.0'
@@ -3579,9 +3579,9 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@vercel/oidc@5.1.0':
-    resolution: {integrity: sha512-u7jSyOM33gBbBtkEqJ5zt3Nwgzb9g1tupcHiWCYO4D9UugJKS/H6y2xnZoeWJAS5kWMXy6cwOJlfi0bvTgwLtA==}
-    engines: {node: '>= 20'}
+  '@vercel/oidc@6.0.7':
+    resolution: {integrity: sha512-PqpMfte/FAuhwsRyXIrhl/kGip2cYNqnBF9FjyxN3ixs5D03vwKMXIenOsRxvY+QtNC1/hyA3honabkqwAmujg==}
+    engines: {node: '>= 22'}
 
   '@vinxi/listhen@1.5.6':
     resolution: {integrity: sha512-WSN1z931BtasZJlgPp704zJFnQFRg7yzSjkm3MzAWQYe4uXFXlFr1hc5Ac2zae5/HDOz5x1/zDM5Cb54vTCnWw==}
@@ -7607,12 +7607,12 @@ snapshots:
       '@ast-grep/napi-win32-ia32-msvc': 0.45.3
       '@ast-grep/napi-win32-x64-msvc': 0.45.3
 
-  '@astrojs/cloudflare@14.4.11(@types/node@26.6.12)(astro@7.5.1(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(workerd@1.20261208.1)(wrangler@4.173.1(@types/node@26.6.12)(vitest@4.1.12))(yaml@2.9.1)':
+  '@astrojs/cloudflare@14.4.11(@types/node@26.6.12)(astro@7.5.1(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(workerd@1.20261208.1)(wrangler@4.173.1(@types/node@26.6.12)(vitest@4.1.12))(yaml@2.9.1)':
     dependencies:
       '@astrojs/internal-helpers': 0.14.0
       '@astrojs/underscore-redirects': 1.0.5
       '@cloudflare/vite-plugin': 1.72.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(workerd@1.20261208.1)(wrangler@4.173.1(@types/node@26.6.12)(vitest@4.1.12))
-      astro: 7.5.1(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
+      astro: 7.5.1(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
       piccolore: 0.1.3
       prismjs: 1.30.0
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
@@ -10501,9 +10501,9 @@ snapshots:
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
 
-  '@tanstack/react-start-plugin@1.131.50(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(@vitejs/plugin-react@4.7.0(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)))(aws4fetch@1.0.20)(crossws@0.3.5)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))':
+  '@tanstack/react-start-plugin@1.131.50(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(@vitejs/plugin-react@4.7.0(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)))(aws4fetch@1.0.20)(crossws@0.3.5)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))':
     dependencies:
-      '@tanstack/start-plugin-core': 1.131.50(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(crossws@0.3.5)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))
+      '@tanstack/start-plugin-core': 1.131.50(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(crossws@0.3.5)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))
       '@vitejs/plugin-react': 4.7.0(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))
       pathe: 2.0.3
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
@@ -10547,11 +10547,11 @@ snapshots:
       - webpack
       - xml2js
 
-  '@tanstack/react-start-router-manifest@1.120.19(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)':
+  '@tanstack/react-start-router-manifest@1.120.19(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)':
     dependencies:
       '@tanstack/router-core': 1.171.39
       tiny-invariant: 1.3.3
-      vinxi: 0.5.3(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
+      vinxi: 0.5.3(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -10773,11 +10773,11 @@ snapshots:
       - supports-color
       - vite
 
-  '@tanstack/start-api-routes@1.120.19(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)':
+  '@tanstack/start-api-routes@1.120.19(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)':
     dependencies:
       '@tanstack/router-core': 1.171.39
       '@tanstack/start-server-core': 1.169.45
-      vinxi: 0.5.3(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
+      vinxi: 0.5.3(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -10848,21 +10848,21 @@ snapshots:
       '@tanstack/start-storage-context': 1.167.41
       seroval: 1.9.3
 
-  '@tanstack/start-config@1.120.20(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(crossws@0.3.5)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(yaml@2.9.1)':
+  '@tanstack/start-config@1.120.20(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(crossws@0.3.5)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(yaml@2.9.1)':
     dependencies:
       '@tanstack/react-router': 1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@tanstack/react-start-plugin': 1.131.50(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(@vitejs/plugin-react@4.7.0(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)))(aws4fetch@1.0.20)(crossws@0.3.5)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))
+      '@tanstack/react-start-plugin': 1.131.50(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(@vitejs/plugin-react@4.7.0(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)))(aws4fetch@1.0.20)(crossws@0.3.5)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))
       '@tanstack/router-generator': 1.167.17(supports-color@10.2.2)
       '@tanstack/router-plugin': 1.168.18(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))
       '@tanstack/server-functions-plugin': 1.142.1(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))
       '@tanstack/start-server-functions-handler': 1.120.19
       '@vitejs/plugin-react': 4.7.0(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))
       import-meta-resolve: 4.2.0
-      nitropack: 2.13.4(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(rolldown@1.4.0)(supports-color@10.2.2)
+      nitropack: 2.13.4(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(rolldown@1.4.0)(supports-color@10.2.2)
       ofetch: 1.5.1
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
-      vinxi: 0.5.3(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
+      vinxi: 0.5.3(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
       zod: 4.6.7
     transitivePeerDependencies:
@@ -10919,7 +10919,7 @@ snapshots:
 
   '@tanstack/start-fn-stubs@1.162.0': {}
 
-  '@tanstack/start-plugin-core@1.131.50(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(crossws@0.3.5)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))':
+  '@tanstack/start-plugin-core@1.131.50(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(crossws@0.3.5)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))':
     dependencies:
       '@babel/code-frame': 7.26.2
       '@babel/core': 7.29.7(supports-color@10.2.2)
@@ -10935,7 +10935,7 @@ snapshots:
       babel-dead-code-elimination: 1.0.12(supports-color@10.2.2)
       cheerio: 1.2.0
       h3: 2.0.1(crossws@0.3.5)
-      nitropack: 2.13.4(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(rolldown@1.4.0)(supports-color@10.2.2)
+      nitropack: 2.13.4(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(rolldown@1.4.0)(supports-color@10.2.2)
       pathe: 2.0.3
       ufo: 1.6.4
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
@@ -11042,13 +11042,13 @@ snapshots:
     dependencies:
       '@tanstack/router-core': 1.171.39
 
-  '@tanstack/start@1.120.20(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(crossws@0.3.5)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(yaml@2.9.1)':
+  '@tanstack/start@1.120.20(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(crossws@0.3.5)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(yaml@2.9.1)':
     dependencies:
       '@tanstack/react-start-client': 1.168.13(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@tanstack/react-start-router-manifest': 1.120.19(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
+      '@tanstack/react-start-router-manifest': 1.120.19(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
       '@tanstack/react-start-server': 1.167.19(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@tanstack/start-api-routes': 1.120.19(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
-      '@tanstack/start-config': 1.120.20(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(crossws@0.3.5)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(yaml@2.9.1)
+      '@tanstack/start-api-routes': 1.120.19(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
+      '@tanstack/start-config': 1.120.20(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(crossws@0.3.5)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))(yaml@2.9.1)
       '@tanstack/start-server-functions-client': 1.131.50(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))
       '@tanstack/start-server-functions-handler': 1.120.19
       '@tanstack/start-server-functions-server': 1.131.2(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))
@@ -11219,12 +11219,12 @@ snapshots:
     dependencies:
       uncrypto: 0.1.3
 
-  '@vercel/cli-config@0.5.0':
+  '@vercel/cli-config@0.6.3':
     dependencies:
       xdg-app-paths: 5.1.0
       zod: 4.6.7
 
-  '@vercel/cli-exec@1.1.0':
+  '@vercel/cli-exec@2.0.4':
     dependencies:
       execa: 5.1.1
 
@@ -11234,9 +11234,9 @@ snapshots:
     optionalDependencies:
       next: 16.5.1(@babel/core@7.29.7(supports-color@10.2.2))(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
 
-  '@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2)':
+  '@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2)':
     dependencies:
-      '@vercel/oidc': 5.1.0
+      '@vercel/oidc': 6.0.7
     optionalDependencies:
       '@aws-sdk/credential-provider-web-identity': 3.972.78
       ws: 8.23.2
@@ -11262,10 +11262,10 @@ snapshots:
       - rollup
       - supports-color
 
-  '@vercel/oidc@5.1.0':
+  '@vercel/oidc@6.0.7':
     dependencies:
-      '@vercel/cli-config': 0.5.0
-      '@vercel/cli-exec': 1.1.0
+      '@vercel/cli-config': 0.6.3
+      '@vercel/cli-exec': 2.0.4
 
   '@vinxi/listhen@1.5.6(crossws@0.3.5)':
     dependencies:
@@ -11488,7 +11488,7 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  astro@7.5.1(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1):
+  astro@7.5.1(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
       '@astrojs/internal-helpers': 0.14.0
@@ -11536,7 +11536,7 @@ snapshots:
       tinyps: 0.5.2
       ultrahtml: 1.7.0
       unifont: 1.0.3
-      unstorage: 1.17.6(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(ioredis@5.11.1(supports-color@10.2.2))
+      unstorage: 1.17.6(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(ioredis@5.11.1(supports-color@10.2.2))
       verkit: 0.5.0
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1))
@@ -13424,7 +13424,7 @@ snapshots:
       - '@types/node'
       - babel-plugin-macros
 
-  nitropack@2.13.4(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(rolldown@1.4.0)(supports-color@10.2.2):
+  nitropack@2.13.4(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(rolldown@1.4.0)(supports-color@10.2.2):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.4.2
       '@rollup/plugin-alias': 6.0.0(rollup@4.68.2)
@@ -13491,7 +13491,7 @@ snapshots:
       unenv: 2.0.0-rc.24
       unimport: 6.3.0(rolldown@1.4.0)
       unplugin-utils: 0.3.1
-      unstorage: 1.17.6(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(ioredis@5.11.1(supports-color@10.2.2))
+      unstorage: 1.17.6(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(ioredis@5.11.1(supports-color@10.2.2))
       untyped: 2.0.0
       unwasm: 0.5.3
       youch: 4.1.1
@@ -14918,7 +14918,7 @@ snapshots:
       picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
 
-  unstorage@1.17.6(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(ioredis@5.11.1(supports-color@10.2.2)):
+  unstorage@1.17.6(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(ioredis@5.11.1(supports-color@10.2.2)):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -14930,7 +14930,7 @@ snapshots:
       ufo: 1.6.4
     optionalDependencies:
       '@upstash/redis': 1.41.1
-      '@vercel/functions': 3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2)
+      '@vercel/functions': 4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2)
       aws4fetch: 1.0.20
       db0: 0.3.4
       ioredis: 5.11.1(supports-color@10.2.2)
@@ -15000,7 +15000,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vinxi@0.5.3(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1):
+  vinxi@0.5.3(@types/node@26.6.12)(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(rolldown@1.4.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1):
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/plugin-syntax-jsx': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))
@@ -15022,7 +15022,7 @@ snapshots:
       hookable: 5.5.3
       http-proxy: 1.18.1(debug@4.4.3(supports-color@10.2.2))
       micromatch: 4.0.8
-      nitropack: 2.13.4(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(rolldown@1.4.0)(supports-color@10.2.2)
+      nitropack: 2.13.4(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(rolldown@1.4.0)(supports-color@10.2.2)
       node-fetch-native: 1.6.7
       path-to-regexp: 8.4.2
       pathe: 1.1.2
@@ -15033,7 +15033,7 @@ snapshots:
       ufo: 1.6.4
       unctx: 2.5.0
       unenv: 1.10.0
-      unstorage: 1.17.6(@upstash/redis@1.41.1)(@vercel/functions@3.13.0(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(ioredis@5.11.1(supports-color@10.2.2))
+      unstorage: 1.17.6(@upstash/redis@1.41.1)(@vercel/functions@4.0.7(@aws-sdk/credential-provider-web-identity@3.972.78)(ws@8.23.2))(aws4fetch@1.0.20)(db0@0.3.4)(ioredis@5.11.1(supports-color@10.2.2))
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.1)
       zod: 4.6.7
     transitivePeerDependencies:
