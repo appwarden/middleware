@@ -128,7 +128,7 @@
     "@cloudflare/vitest-pool-workers": "^0.23.0",
     "@cyclonedx/cdxgen": "^12.9.2",
     "@opennextjs/cloudflare": "^1.20.17",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.1",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/exec": "^7.1.0",
     "@semantic-release/git": "^11.0.1",
